@@ -42,7 +42,7 @@ function TopBar({ section }: { section: Section }) {
         <span className="flex shrink-0 items-center gap-4">
           {section === "shop" ? (
             <Link to="/tutorials" className="hidden min-h-7 items-center gap-1.5 hover:underline sm:inline-flex">
-              <GraduationCap className="size-3.5" aria-hidden /> How-to videos
+              <GraduationCap className="size-3.5" aria-hidden /> Tutorial
             </Link>
           ) : (
             <span className="hidden items-center gap-1.5 lg:inline-flex">
@@ -179,7 +179,7 @@ function ShopHeader({ open, setOpen }: { open: boolean; setOpen: (v: boolean) =>
   const { userId, isAdmin, store } = useSession();
   useEffect(() => setCount(cartCount(lines)), [lines]);
   const nav: NavItem[] = [
-    { to: "/sell", label: store ? "My shop" : "Sell with us", match: (p) => p.startsWith("/sell") },
+    { to: "/sell", label: store ? "My shop" : userId ? "Open your shop" : "Create account to sell", match: (p) => p.startsWith("/sell") },
     { to: "/shop/stores", label: "Shops", match: (p) => p.startsWith("/shop/stores") || p.startsWith("/shop/store/") },
     {
       to: "/shop",
@@ -202,9 +202,11 @@ function ShopHeader({ open, setOpen }: { open: boolean; setOpen: (v: boolean) =>
               <LayoutDashboard className="size-4" aria-hidden /> Dashboard
             </Link>
           ) : null}
-          <Link to="/account" className="hidden size-11 place-items-center rounded-full text-navy hover:bg-sky min-[360px]:grid" aria-label={userId ? "My account" : "Sign in"}>
-            <User className="size-5" />
-          </Link>
+          {userId ? (
+            <Link to="/account" className="hidden size-11 place-items-center rounded-full text-navy hover:bg-sky min-[360px]:grid" aria-label="My account and orders">
+              <User className="size-5" />
+            </Link>
+          ) : null}
           <Link to="/shop/cart" className="relative grid size-11 place-items-center rounded-full text-navy hover:bg-sky" aria-label={`Cart, ${count} items`}>
             <ShoppingBag className="size-5" />
             {count > 0 ? (
@@ -219,10 +221,10 @@ function ShopHeader({ open, setOpen }: { open: boolean; setOpen: (v: boolean) =>
           <div className="grid gap-1">
             <NavLinks items={nav} mobile />
             <Link to="/shop/about" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">About us</Link>
-            <Link to="/tutorials" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">How-to videos (English &amp; Twi)</Link>
-            <Link to="/account" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">
-              {userId ? "My account & orders" : "Sign in / Create account"}
-            </Link>
+            <Link to="/tutorials" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">Tutorial (English &amp; Twi)</Link>
+            {userId ? (
+              <Link to="/account" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">My account &amp; orders</Link>
+            ) : null}
             {isAdmin ? (
               <Link to="/manage" className="flex h-12 items-center gap-2 rounded-xl px-3 text-lg font-bold text-sea">
                 <LayoutDashboard className="size-5" aria-hidden /> Admin dashboard
@@ -258,12 +260,11 @@ function ShopFooter() {
             <li><Link to="/shop/stores" className="hover:underline">Shops</Link></li>
             <li>
               <Link to="/sell" className="inline-flex items-center gap-1.5 hover:underline">
-                <Store className="size-4" aria-hidden /> Sell with us
+                <Store className="size-4" aria-hidden /> Create account to sell
               </Link>
             </li>
             <li><Link to="/shop/about" className="hover:underline">About us</Link></li>
-            <li><Link to="/tutorials" className="hover:underline">How-to videos (English &amp; Twi)</Link></li>
-            <li><Link to="/account" className="hover:underline">My orders</Link></li>
+            <li><Link to="/tutorials" className="hover:underline">Tutorial (English &amp; Twi)</Link></li>
           </ul>
         </div>
         <ContactColumn location={SHOP.location} />

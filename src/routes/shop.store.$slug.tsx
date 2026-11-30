@@ -39,7 +39,7 @@ function StorePage() {
     return (
       <SiteShell>
         <div className="mx-auto max-w-3xl px-5 py-16">
-          <EmptyState title="Shop not found" action={<Link to="/shop" className="font-semibold text-sea">Back to the marketplace</Link>}>
+          <EmptyState title="Shop not found" action={<Link to="/shop" className="inline-flex h-12 items-center rounded-xl bg-sea px-5 font-semibold text-on-sea">Back to the shop</Link>}>
             This shop may be closed.
           </EmptyState>
         </div>

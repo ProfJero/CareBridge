@@ -53,7 +53,7 @@ function OrderPage() {
     return (
       <SiteShell>
         <div className="mx-auto max-w-3xl px-5 py-16">
-          <EmptyState title="Order not found" action={<Link to="/account" className="font-semibold text-sea">Go to my account</Link>}>
+          <EmptyState title="Order not found" action={<Link to="/account" className="inline-flex h-12 items-center rounded-xl bg-sea px-5 font-semibold text-on-sea">Go to my account</Link>}>
             Sign in with the account that placed this order.
           </EmptyState>
         </div>

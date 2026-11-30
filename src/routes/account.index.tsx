@@ -21,7 +21,7 @@ export const Route = createFileRoute("/account/")({
     tab: search.tab === "wishlist" || search.tab === "profile" ? search.tab : undefined,
   }),
   component: AccountPage,
-  head: () => ({ meta: [{ title: "My account — JonnyBee Home Care" }] }),
+  head: () => ({ meta: [{ title: "My account & orders — JonnyBee" }] }),
 });
 
 function AccountPage() {
@@ -126,7 +126,7 @@ function MyOrders({ userId }: { userId: string }) {
   if (orders.isLoading) return <Spinner className="text-sea" />;
   if (!orders.data?.length) {
     return (
-      <EmptyState icon={<Package className="size-6" />} title="No orders yet" action={<Link to="/shop" className="font-semibold text-sea">Browse the shop</Link>}>
+      <EmptyState icon={<Package className="size-6" />} title="No orders yet" action={<Link to="/shop" className="inline-flex h-12 items-center rounded-xl bg-sea px-5 font-semibold text-on-sea">Browse the shop</Link>}>
         When you place an order it will appear here.
       </EmptyState>
     );

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, HeartHandshake, Mail, MapPin, ShoppingBag } from "lucide-react";
 import { JonnyBee } from "@/components/brand";
 import { InstallAppButton } from "@/components/install-app";
+import { BannerSlideshow, SHOP_SLIDES } from "@/components/banner-slideshow";
 import { SHOP, SITE } from "@/lib/config";
 
 export const Route = createFileRoute("/")({
@@ -67,21 +68,26 @@ function StartPage() {
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             {CHOICES.map(({ to, banner, alt, title, slogan, copy, cta, icon: Icon }, index) => (
-              <Link
+              <article
                 key={to}
-                to={to}
-                className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-xl hover:ring-sea/40 focus-visible:ring-4 focus-visible:ring-sea"
+                className="group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-line transition hover:shadow-xl hover:ring-sea/40"
               >
-                <img
-                  src={`/brand/${banner}.webp`}
-                  srcSet={`/brand/${banner}-720.webp 720w, /brand/${banner}.webp 1280w`}
-                  sizes="(min-width: 1024px) 620px, 100vw"
-                  alt={alt}
-                  width={1280}
-                  height={853}
-                  className="aspect-[3/2] w-full object-cover"
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                />
+                {to === "/shop" ? (
+                  <BannerSlideshow slides={SHOP_SLIDES} sizes="(min-width: 1024px) 620px, 100vw" label="Online Trading Platform banners" />
+                ) : (
+                  <Link to={to} tabIndex={-1} aria-hidden>
+                    <img
+                      src={`/brand/${banner}.webp`}
+                      srcSet={`/brand/${banner}-720.webp 720w, /brand/${banner}.webp 1280w`}
+                      sizes="(min-width: 1024px) 620px, 100vw"
+                      alt={alt}
+                      width={1280}
+                      height={853}
+                      className="aspect-[3/2] w-full object-cover"
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                    />
+                  </Link>
+                )}
                 <div className="flex flex-1 flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                   <div>
                     <h2 className="flex items-center gap-2 font-display text-2xl font-extrabold text-navy">
@@ -90,11 +96,14 @@ function StartPage() {
                     <p className="mt-1 font-semibold text-sea italic">{slogan}</p>
                     <p className="mt-1 text-base text-muted">{copy}</p>
                   </div>
-                  <span className="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-xl bg-navy px-6 text-lg font-bold text-on-navy group-hover:bg-sea">
-                    {cta} <ArrowRight className="size-5 transition group-hover:translate-x-0.5" aria-hidden />
-                  </span>
+                  <Link
+                    to={to}
+                    className="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-xl bg-navy px-6 text-lg font-bold text-on-navy hover:bg-sea focus-visible:ring-4 focus-visible:ring-sea/40"
+                  >
+                    {cta} <ArrowRight className="size-5" aria-hidden />
+                  </Link>
                 </div>
-              </Link>
+              </article>
             ))}
           </div>
         </div>

@@ -40,7 +40,7 @@ const PERKS = [
   { icon: Store, title: "Free shop page", copy: "Your own storefront with logo, banner and WhatsApp button." },
   { icon: Smartphone, title: "Manage from your phone", copy: "List products, update stock and accept orders anywhere." },
   { icon: Truck, title: "Free delivery", copy: "Customers get free delivery, so more of them buy." },
-  { icon: TrendingUp, title: "Reach more families", copy: "Your products appear next to the care services families already trust." },
+  { icon: TrendingUp, title: "Reach more customers", copy: "Share your shop on WhatsApp and Facebook, print a QR poster and run promo codes." },
 ];
 
 function SellPage() {
@@ -75,7 +75,7 @@ function SellPage() {
               <p className="text-sm font-bold tracking-widest text-sea uppercase">Sell with us</p>
               <h1 className="mt-2 font-display text-4xl font-bold text-ink">Open your shop on the JonnyBee Online Trading Platform.</h1>
               <p className="mt-4 text-lg text-muted">
-                Sell care supplies, health products, groceries, clothing or local crafts to families in Assin Foso and across Ghana.
+                Sell phones and accessories, electronics, fashion, groceries, home items, gifts or local crafts to customers in Assin Foso and across Ghana.
                 Selling on JonnyBee is free for now — no listing fees and no commission.
               </p>
               <ul className="mt-6 grid gap-4">
@@ -105,7 +105,7 @@ function SellPage() {
                 />
               </Panel>
             ) : (
-              <AuthPanel intro="Create a free account (or sign in) to open your shop." />
+              <AuthPanel initialMode="signup" intro="Create a free account (or sign in) to open your shop." />
             )}
           </div>
         )}

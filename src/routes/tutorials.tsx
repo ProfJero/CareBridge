@@ -34,7 +34,7 @@ const GUIDES: Record<(typeof TUTORIAL_TOPICS)[number], { title: string; steps: s
     {
       title: "Create your account",
       steps: [
-        "Tap the person icon at the top, then “Create account”.",
+        "Shoppers: add items to your cart and tap Checkout — you create your account there. Sellers: tap “Create account to sell”.",
         "Enter your name, phone, email and a password (8+ characters).",
         "Open the confirmation email on the same phone — it signs you in and opens your Welcome page.",
         "Complete your profile so sellers and our care team can reach you.",
@@ -62,14 +62,14 @@ const GUIDES: Record<(typeof TUTORIAL_TOPICS)[number], { title: string; steps: s
     },
     {
       title: "Track your order",
-      steps: ["Open My account → Orders.", "Each order shows Pending → Confirmed → On the way → Delivered.", "After delivery, leave a review to help other buyers."],
+      steps: ["Tap the person icon at the top (My account & orders) → Orders.", "Each order shows Pending → Confirmed → On the way → Delivered.", "After delivery, leave a review to help other buyers."],
     },
   ],
   Selling: [
     {
       title: "Open your shop",
       steps: [
-        "Tap “Sell with us” and sign in.",
+        "Tap “Create account to sell”, then create your account (or sign in).",
         "Add your shop name, phone, WhatsApp, Facebook and YouTube links, logo and a short video.",
         "Tap “Open my shop”. Your shop appears in the Shops directory straight away.",
       ],

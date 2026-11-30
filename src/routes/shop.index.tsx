@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search, SlidersHorizontal, Store, Truck, Wallet, X, ShieldCheck } from "lucide-react";
+import { BannerSlideshow, SHOP_SLIDES } from "@/components/banner-slideshow";
 import { SiteShell } from "@/components/site-shell";
 import { ProductCard, ProductGridSkeleton } from "@/components/shop/product-card";
 import { categoryIcon } from "@/components/shop/product-image";
@@ -169,24 +170,19 @@ function ShopPage() {
     <SiteShell>
       <section className="mx-auto grid max-w-7xl gap-4 px-3 pt-3 sm:px-5 sm:pt-5 lg:grid-cols-[1.15fr_1fr] lg:items-stretch">
         {!search.q && !search.cat ? (
-          <Link to="/shop/about" className="block overflow-hidden rounded-2xl bg-white ring-1 ring-line sm:rounded-3xl" aria-label={`About ${SHOP.name}`}>
-            <img
-              src="/brand/banner-shop.webp"
-              srcSet="/brand/banner-shop-720.webp 720w, /brand/banner-shop.webp 1280w"
-              sizes="(min-width: 1024px) 680px, 100vw"
-              alt={`${SHOP.name} — online shopping, mobile accessories, electronics, fashion, home essentials and gifts. Quality products at affordable prices.`}
-              width={1280}
-              height={853}
-              className="aspect-[3/2] w-full object-cover"
-              fetchPriority="high"
-            />
-          </Link>
+          <BannerSlideshow
+            slides={SHOP_SLIDES}
+            priority
+            sizes="(min-width: 1024px) 680px, 100vw"
+            label="JonnyBee Online Trading Platform banners"
+            className="rounded-2xl ring-1 ring-line sm:rounded-3xl"
+          />
         ) : null}
         <div className={cn("flex flex-col justify-center rounded-2xl bg-navy p-4 text-on-navy sm:rounded-3xl sm:p-7", (search.q || search.cat) && "lg:col-span-2")}>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
-                <JonnyBee light /> Online Trading Platform
+                <JonnyBee light /> Son and Daughter Online Trading Platform
               </h1>
               <p className="mt-1 font-semibold text-navy-muted italic">{SHOP.slogan}</p>
             </div>

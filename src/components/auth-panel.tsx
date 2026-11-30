@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 
 type Mode = "signin" | "signup" | "reset";
 
-export function AuthPanel({ intro, onDone }: { intro?: string; onDone?: () => void }) {
-  const [mode, setMode] = useState<Mode>("signin");
+export function AuthPanel({ intro, onDone, initialMode = "signin" }: { intro?: string; onDone?: () => void; initialMode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");

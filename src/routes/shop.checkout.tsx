@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Banknote, Lock, Smartphone, Store as StoreIcon, Truck } from "lucide-react";
+import { AuthPanel } from "@/components/auth-panel";
 import { SiteShell } from "@/components/site-shell";
 import { ProductImage } from "@/components/shop/product-image";
 import { Button, EmptyState, ErrorNote, Field, Spinner, controlClass } from "@/components/ui";
@@ -138,7 +139,7 @@ function CheckoutPage() {
     return (
       <SiteShell>
         <div className="mx-auto max-w-3xl px-5 py-16">
-          <EmptyState title="Your cart is empty" action={<Link to="/shop" className="font-semibold text-sea">Go to the shop</Link>}>
+          <EmptyState title="Your cart is empty" action={<Link to="/shop" className="inline-flex h-12 items-center rounded-xl bg-sea px-5 font-semibold text-on-sea hover:bg-sea-2">Go to the shop</Link>}>
             Add a few items before checking out.
           </EmptyState>
         </div>
@@ -149,18 +150,15 @@ function CheckoutPage() {
   if (!userId) {
     return (
       <SiteShell>
-        <div className="mx-auto max-w-xl px-5 py-16">
-          <EmptyState
-            icon={<Lock className="size-6" />}
-            title="Sign in to check out"
-            action={
-              <Link to="/account" search={{ next: "/shop/checkout" }} className="inline-flex h-12 items-center rounded-xl bg-sea px-5 font-semibold text-on-sea">
-                Sign in or create an account
-              </Link>
-            }
-          >
-            An account lets you track your order and talk to the seller. It only takes a minute — your cart is saved.
-          </EmptyState>
+        <div className="mx-auto max-w-xl px-5 py-10 sm:py-14">
+          <p className="flex items-center gap-2 text-sm font-bold tracking-widest text-sea uppercase">
+            <Lock className="size-4" aria-hidden /> Checkout
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-bold text-ink">Create a free account to place your order</h1>
+          <p className="mt-2 mb-6 text-lg text-muted">
+            Your account lets you track your order and talk to the seller. Your cart is saved. Already have an account? Choose “Sign in”.
+          </p>
+          <AuthPanel initialMode="signup" />
         </div>
       </SiteShell>
     );

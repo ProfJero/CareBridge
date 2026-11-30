@@ -35,7 +35,7 @@ function CartPage() {
               title="Your cart is empty"
               action={<Link to="/shop" className="inline-flex h-12 items-center rounded-xl bg-sea px-5 font-semibold text-on-sea">Start shopping</Link>}
             >
-              Browse care essentials from sellers in Assin Foso.
+              Browse products from trusted sellers in Assin Foso.
             </EmptyState>
           </div>
         ) : (
