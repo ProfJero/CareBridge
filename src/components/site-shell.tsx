@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, GraduationCap, LayoutDashboard, Mail, MapPin, Menu, Phone, ShoppingBag, Store, User, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, GraduationCap, LayoutDashboard, Mail, MapPin, Menu, Phone, ShoppingBag, Store, User, X } from "lucide-react";
 import { LogoMark, JonnyBee, Wordmark } from "@/components/brand";
 import { SHOP, SITE } from "@/lib/config";
 import { sectionForPath, type Section } from "@/lib/app-kind";
@@ -9,7 +9,13 @@ import { useSession } from "@/lib/session";
 import { cn } from "@/lib/cn";
 import { InstallAppButton } from "@/components/install-app";
 
-type NavItem = { to: string; label: string; hash?: string; match: (path: string) => boolean };
+type NavItem = {
+  to: string;
+  label: string;
+  hash?: string;
+  match: (path: string) => boolean;
+  children?: { to: string; label: string; match: (path: string) => boolean }[];
+};
 
 /**
  * One layout, two separate experiences. Home Care pages show only home-care
@@ -59,10 +65,77 @@ function TopBar({ section }: { section: Section }) {
 function NavLinks({ items, mobile = false }: { items: NavItem[]; mobile?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hash = useRouterState({ select: (s) => s.location.hash });
+
   return (
     <>
       {items.map((item) => {
         const active = item.match(pathname) && (!item.hash || hash === item.hash);
+
+        // ── Item with children: dropdown ──────────────────────────────
+        if (item.children?.length) {
+          const childActive = item.children.some((c) => c.match(pathname));
+          if (mobile) {
+            return (
+              <details key={item.to} className="group" open={childActive || undefined}>
+                <summary
+                  className={cn(
+                    "flex h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-lg font-bold [&::-webkit-details-marker]:hidden",
+                    active ? "bg-mint text-sea-2" : "text-navy",
+                  )}
+                >
+                  <span className="flex-1">{item.label}</span>
+                  <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <div className="mt-1 ml-3 grid gap-1 border-l-2 border-line pl-3">
+                  {item.children.map((child) => (
+                    <Link
+                      key={child.to}
+                      to={child.to}
+                      className={cn(
+                        "flex h-11 items-center rounded-lg px-3 text-base font-semibold",
+                        child.match(pathname) ? "bg-mint text-sea-2" : "text-navy",
+                      )}
+                    >
+                      {child.label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            );
+          }
+          return (
+            <div key={item.to} className="group relative">
+              <Link
+                to={item.to}
+                className={cn(
+                  "inline-flex h-10 items-center gap-1 rounded-full px-4 text-[15px] font-bold whitespace-nowrap",
+                  active || childActive ? "bg-navy text-on-navy" : "text-navy hover:bg-sky",
+                )}
+              >
+                {item.label}
+                <ChevronDown className="size-4 transition-transform group-hover:rotate-180" aria-hidden />
+              </Link>
+              <div className="invisible absolute left-0 top-full z-40 pt-1 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <div className="grid min-w-48 gap-1 rounded-xl border border-line bg-white p-2 shadow-lg">
+                  {item.children.map((child) => (
+                    <Link
+                      key={child.to}
+                      to={child.to}
+                      className={cn(
+                        "flex h-10 items-center rounded-lg px-3 text-[15px] font-semibold",
+                        child.match(pathname) ? "bg-mint text-sea-2" : "text-navy hover:bg-sky",
+                      )}
+                    >
+                      {child.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        // ── Plain item ────────────────────────────────────────────────
         return (
           <Link
             key={`${item.to}#${item.hash ?? ""}`}
@@ -184,7 +257,15 @@ function ShopHeader({ open, setOpen }: { open: boolean; setOpen: (v: boolean) =>
     {
       to: "/shop",
       label: "Online Shop",
-      match: (p) => p.startsWith("/shop") && !p.startsWith("/shop/stores") && !p.startsWith("/shop/store/"),
+      match: (p) =>
+        p.startsWith("/shop") &&
+        !p.startsWith("/shop/stores") &&
+        !p.startsWith("/shop/store/") &&
+        !p.startsWith("/shop/about"),
+      children: [
+        { to: "/shop", label: "Shop home", match: (p) => p === "/shop" },
+        { to: "/shop/about", label: "About us", match: (p) => p.startsWith("/shop/about") },
+      ],
     },
   ];
   return (
@@ -220,7 +301,6 @@ function ShopHeader({ open, setOpen }: { open: boolean; setOpen: (v: boolean) =>
         <nav className="border-t border-line bg-white px-4 pt-2 pb-5 lg:hidden" aria-label="Online trading platform menu">
           <div className="grid gap-1">
             <NavLinks items={nav} mobile />
-            <Link to="/shop/about" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">About us</Link>
             <Link to="/tutorials" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">Tutorial (English &amp; Twi)</Link>
             {userId ? (
               <Link to="/account" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">My account &amp; orders</Link>
