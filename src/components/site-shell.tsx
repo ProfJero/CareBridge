@@ -28,8 +28,15 @@ export function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => setCount(cartCount(lines)), [lines]);
   useEffect(() => setOpen(false), [pathname]);
 
+  // FIX: /shop/about must NOT count as "Online Shop" being active.
   const isActive = (to: string) =>
-    to === "/" ? pathname === "/" : to === "/shop" ? pathname.startsWith("/shop") && !pathname.startsWith("/shop/stores") : pathname.startsWith(to);
+    to === "/"
+      ? pathname === "/"
+      : to === "/shop"
+        ? pathname.startsWith("/shop") &&
+          !pathname.startsWith("/shop/stores") &&
+          !pathname.startsWith("/shop/about")
+        : pathname.startsWith(to);
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
@@ -112,7 +119,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               {NAV.map((item) => (
                 <li key={item.to}>
                   {item.to === "/shop" ? (
-                    <details className="group">
+                    <details className="group" open={pathname.startsWith("/shop/about") || undefined}>
                       <summary
                         className={cn(
                           "flex h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-lg font-bold [&::-webkit-details-marker]:hidden",
@@ -123,10 +130,22 @@ export function SiteShell({ children }: { children: ReactNode }) {
                         <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
                       </summary>
                       <div className="mt-1 ml-3 grid gap-1 border-l-2 border-line pl-3">
-                        <Link to="/shop" className="flex h-11 items-center rounded-lg px-3 text-base font-semibold text-navy">
+                        <Link
+                          to="/shop"
+                          className={cn(
+                            "flex h-11 items-center rounded-lg px-3 text-base font-semibold",
+                            isActive("/shop") ? "bg-mint text-sea-2" : "text-navy",
+                          )}
+                        >
                           Shop home
                         </Link>
-                        <Link to="/shop/about" className="flex h-11 items-center rounded-lg px-3 text-base font-semibold text-navy">
+                        <Link
+                          to="/shop/about"
+                          className={cn(
+                            "flex h-11 items-center rounded-lg px-3 text-base font-semibold",
+                            pathname === "/shop/about" ? "bg-mint text-sea-2" : "text-navy",
+                          )}
+                        >
                           About us
                         </Link>
                       </div>
