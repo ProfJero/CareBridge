@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Mail, MapPin, Menu, Phone, ShoppingBag, Store, User, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, Mail, MapPin, Menu, Phone, ShoppingBag, Store, User, X } from "lucide-react";
 import { LogoMark, SamBee, Wordmark } from "@/components/brand";
 import { SHOP, SITE } from "@/lib/config";
 import { cartCount, useCart } from "@/lib/cart";
@@ -111,19 +111,36 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <ul className="grid gap-1">
               {NAV.map((item) => (
                 <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className={cn("flex h-12 items-center rounded-xl px-3 text-lg font-bold", isActive(item.to) ? "bg-mint text-sea-2" : "text-navy")}
-                  >
-                    {item.label}
-                  </Link>
+                  {item.to === "/shop" ? (
+                    <details className="group">
+                      <summary
+                        className={cn(
+                          "flex h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-lg font-bold [&::-webkit-details-marker]:hidden",
+                          isActive(item.to) ? "bg-mint text-sea-2" : "text-navy",
+                        )}
+                      >
+                        <span className="flex-1">{item.label}</span>
+                        <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+                      </summary>
+                      <div className="mt-1 ml-3 grid gap-1 border-l-2 border-line pl-3">
+                        <Link to="/shop" className="flex h-11 items-center rounded-lg px-3 text-base font-semibold text-navy">
+                          Shop home
+                        </Link>
+                        <Link to="/shop/about" className="flex h-11 items-center rounded-lg px-3 text-base font-semibold text-navy">
+                          About us
+                        </Link>
+                      </div>
+                    </details>
+                  ) : (
+                    <Link
+                      to={item.to}
+                      className={cn("flex h-12 items-center rounded-xl px-3 text-lg font-bold", isActive(item.to) ? "bg-mint text-sea-2" : "text-navy")}
+                    >
+                      {item.label}
+                    </Link>
+                  )}
                 </li>
               ))}
-              <li>
-                <Link to="/shop/about" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">
-                  About the Online Trading Center
-                </Link>
-              </li>
               <li>
                 <Link to="/account" className="flex h-12 items-center rounded-xl px-3 text-lg font-bold text-navy">
                   {userId ? "My account & orders" : "Sign in / Create account"}
