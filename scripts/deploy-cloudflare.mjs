@@ -7,8 +7,9 @@
  * Static files are bundled into the server worker (Nitro `serveStatic: "inline"`), and the
  * worker is bundled into one `_worker.js` and sent straight to the Pages deployments API,
  * so the deploy needs only a "Cloudflare Pages: Edit" API token — no asset-upload step.
- * If you connect the Pages project to GitHub instead, the normal `npm run build` with
- * output directory `dist` works too.
+ * The project is also connected to GitHub: every push to the production branch builds
+ * (`npm run build`, output `dist`) and goes live on its own. Use this script only for a
+ * manual deploy. Redirects to jonnybee.org and security headers live in src/start.ts.
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,7 +17,12 @@ import { join } from "node:path";
 
 const project = process.env.CF_PAGES_PROJECT ?? "jonnybee";
 const branchArg = process.argv.indexOf("--branch");
-const branch = branchArg > -1 ? process.argv[branchArg + 1] : "main";
+const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+if (!account) throw new Error("Set CLOUDFLARE_ACCOUNT_ID.");
+const api = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${project}`;
+const auth = { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN ?? ""}` };
+// Default to the project's production branch so a manual deploy goes live, like a GitHub push does.
+const branch = branchArg > -1 ? process.argv[branchArg + 1] : (await (await fetch(api, { headers: auth })).json()).result.production_branch;
 const root = process.cwd();
 const out = join(root, ".cf-deploy");
 
@@ -37,46 +43,13 @@ const patched = source.replace(/if \(env\.ASSETS && isPublicAssetURL\(url\.pathn
 if (patched === source) throw new Error("Could not find the ASSETS passthrough in the worker entry; Nitro output changed.");
 writeFileSync(entry, patched);
 
-// Send old and alternate addresses to the main domain, keeping the path and query,
-// and add standard security headers to every response.
-// Preview URLs (<hash>.jonnybee.pages.dev) are left alone so each deploy can still be checked.
-const wrapper = join(out, "_worker.js", "canonical.js");
-writeFileSync(
-  wrapper,
-  `import worker from "./index.js";
-const CANONICAL = "jonnybee.org";
-const MOVED = new Set(["jonnybee.pages.dev", "www.jonnybee.org"]);
-export default {
-  ...worker,
-  fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    if (MOVED.has(url.hostname)) {
-      url.hostname = CANONICAL;
-      url.protocol = "https:";
-      url.port = "";
-      return Response.redirect(url.toString(), 301);
-    }
-    return Promise.resolve(worker.fetch(request, env, ctx)).then((response) => {
-      const secured = new Response(response.body, response);
-      const h = secured.headers;
-      if (url.hostname === CANONICAL) h.set("Strict-Transport-Security", "max-age=31536000");
-      h.set("X-Content-Type-Options", "nosniff");
-      h.set("Referrer-Policy", "strict-origin-when-cross-origin");
-      h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
-      return secured;
-    });
-  },
-};
-`,
-);
-
 // One self-contained module for the deployments API.
 const single = join(out, "single");
 mkdirSync(single, { recursive: true });
 run("npx", [
   "-y",
   "esbuild@0.25.10",
-  wrapper,
+  entry,
   "--bundle",
   "--format=esm",
   "--platform=neutral",
@@ -96,8 +69,6 @@ try {
   commit = "";
 }
 
-const account = process.env.CLOUDFLARE_ACCOUNT_ID;
-if (!account) throw new Error("Set CLOUDFLARE_ACCOUNT_ID.");
 const form = new FormData();
 form.append("manifest", "{}");
 form.append("branch", branch);
@@ -105,9 +76,9 @@ if (commit) form.append("commit_hash", commit);
 form.append("commit_dirty", "true");
 form.append("_worker.js", new Blob([readFileSync(join(single, "_worker.js"))], { type: "application/javascript+module" }), "_worker.js");
 form.append("_routes.json", new Blob([readFileSync(join(out, "_routes.json"))], { type: "application/json" }), "_routes.json");
-const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/${project}/deployments`, {
+const response = await fetch(`${api}/deployments`, {
   method: "POST",
-  headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN ?? ""}` },
+  headers: auth,
   body: form,
 });
 const body = await response.json();
