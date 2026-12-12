@@ -3,6 +3,7 @@ import { BadgeCheck, Banknote, Eye, Gift, Laptop, ShoppingCart, Smartphone, Tv, 
 import { SiteShell } from "@/components/site-shell";
 import { JonnyBee } from "@/components/brand";
 import { SHOP, SITE } from "@/lib/config";
+import { ContactButtons, telHref } from "@/components/contact";
 
 export const Route = createFileRoute("/shop/about")({
   component: AboutShop,
@@ -54,8 +55,9 @@ function AboutShop() {
           <p className="mt-2 max-w-2xl text-lg text-muted">
             Shop online here. For airtime, bills, TV subscriptions, mobile money transfers and business solutions, contact us at{" "}
             <a href={`mailto:${SITE.inbox}`} className="font-bold break-words text-sea">{SITE.inbox}</a>
-            {SITE.phone ? <> or <a href={`tel:${SITE.phone}`} className="font-bold text-sea">{SITE.phone}</a></> : null}.
+            , or call or WhatsApp <a href={telHref()} className="font-bold text-sea">{SITE.phone}</a>.
           </p>
+          <ContactButtons topic="shop" className="mt-5" />
           <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {SHOP.services.map((service, i) => {
               const Icon = SERVICE_ICONS[i] ?? Sparkles;

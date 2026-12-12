@@ -8,6 +8,7 @@ import { cartCount, useCart } from "@/lib/cart";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/cn";
 import { InstallAppButton } from "@/components/install-app";
+import { WhatsAppIcon, WhatsAppTopLink, telHref, whatsappHref } from "@/components/contact";
 
 type NavItem = { to: string; label: string; hash?: string; match: (path: string) => boolean };
 
@@ -36,19 +37,22 @@ function TopBar({ section }: { section: Section }) {
     <div className="bg-navy text-on-navy">
       <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 text-xs font-semibold sm:px-5 sm:text-sm">
         <Link to="/" className="inline-flex min-h-7 min-w-0 items-center gap-1.5 truncate hover:underline">
-          <ArrowLeft className="size-3.5 shrink-0" aria-hidden /> All JonnyBee services
+          <ArrowLeft className="size-3.5 shrink-0" aria-hidden />
+          <span className="sm:hidden">All services</span>
+          <span className="hidden sm:inline">All JonnyBee services</span>
         </Link>
         <span className="hidden truncate italic text-navy-muted md:block">{section === "care" ? SITE.tagline : SHOP.promise}</span>
-        <span className="flex shrink-0 items-center gap-4">
+        <span className="flex shrink-0 items-center gap-2.5 sm:gap-4">
           {section === "shop" ? (
             <Link to="/tutorials" className="hidden min-h-7 items-center gap-1.5 hover:underline sm:inline-flex">
               <GraduationCap className="size-3.5" aria-hidden /> Tutorial
             </Link>
           ) : (
-            <span className="hidden items-center gap-1.5 lg:inline-flex">
+            <span className="hidden items-center gap-1.5 xl:inline-flex">
               <MapPin className="size-3.5" aria-hidden /> {SITE.town}, {SITE.region}
             </span>
           )}
+          <WhatsAppTopLink topic={section} />
           <InstallAppButton tone="dark" compact className="min-h-7 text-xs sm:text-sm" />
         </span>
       </div>
@@ -289,12 +293,14 @@ function ContactColumn({ location }: { location: string }) {
           <Mail className="mt-1 size-4 shrink-0" aria-hidden />
           <a href={`mailto:${SITE.inbox}`} className="hover:text-white">{SITE.inbox}</a>
         </li>
-        {SITE.phone ? (
-          <li className="flex items-start gap-2">
-            <Phone className="mt-1 size-4 shrink-0" aria-hidden />
-            <a href={`tel:${SITE.phone}`} className="hover:text-white">{SITE.phone}</a>
-          </li>
-        ) : null}
+        <li className="flex items-start gap-2">
+          <Phone className="mt-1 size-4 shrink-0" aria-hidden />
+          <a href={telHref()} className="hover:text-white">Call {SITE.phone}</a>
+        </li>
+        <li className="flex items-start gap-2">
+          <WhatsAppIcon className="mt-1 size-4 shrink-0" />
+          <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="hover:text-white">WhatsApp {SITE.phone}</a>
+        </li>
       </ul>
     </div>
   );

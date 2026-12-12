@@ -25,6 +25,7 @@ import { JonnyBee } from "@/components/brand";
 import { VideoCard, VideoEmbed } from "@/components/video-player";
 import { Modal } from "@/components/ui";
 import { SITE } from "@/lib/config";
+import { ContactButtons, QuickStrip, WhatsAppIcon, telHref, whatsappHref } from "@/components/contact";
 import { useVideos } from "@/lib/queries";
 import type { Video } from "@/lib/types";
 
@@ -75,6 +76,11 @@ export function HomePage() {
     <SiteShell>
       {/* Hero: the Home Care banner */}
       <section className="bg-cream">
+        <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5">
+          <QuickStrip icon={<HandHeart className="size-6" aria-hidden />} action={<ContactButtons topic="care" />}>
+            Need care for a loved one? <strong>Talk to us today</strong> on WhatsApp or by phone.
+          </QuickStrip>
+        </div>
         <div className="mx-auto grid max-w-7xl gap-6 px-3 pt-3 pb-10 sm:px-5 sm:pt-5 md:pb-14 lg:grid-cols-[1.25fr_0.75fr] lg:items-stretch">
           <img
             src="/brand/banner-care.webp"
@@ -264,17 +270,17 @@ export function HomePage() {
                   </a>
                 </span>
               </li>
-              {SITE.phone ? (
-                <li className="flex items-start gap-3">
-                  <PhoneCall className="mt-0.5 size-5 shrink-0 text-sea" aria-hidden />
-                  <span>
-                    <strong className="block font-semibold text-ink">Phone</strong>
-                    <a href={`tel:${SITE.phone}`} className="text-sea">
-                      {SITE.phone}
-                    </a>
-                  </span>
-                </li>
-              ) : null}
+              <li className="flex items-start gap-3">
+                <PhoneCall className="mt-0.5 size-5 shrink-0 text-sea" aria-hidden />
+                <span>
+                  <strong className="block font-semibold text-ink">Call or WhatsApp</strong>
+                  <a href={telHref()} className="inline-flex min-h-7 items-center text-sea">{SITE.phone}</a>
+                  <span className="text-muted"> · </span>
+                  <a href={whatsappHref("care")} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-7 items-center gap-1 text-[#137a3e]">
+                    <WhatsAppIcon className="size-4" /> Chat on WhatsApp
+                  </a>
+                </span>
+              </li>
             </ul>
             <div className="mt-6 overflow-hidden rounded-2xl border border-line">
               <iframe

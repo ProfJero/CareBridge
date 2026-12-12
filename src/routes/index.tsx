@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, HeartHandshake, Mail, MapPin, ShoppingBag } from "lucide-react";
+import { ArrowRight, HeartHandshake, Mail, MapPin, MessageCircle, Phone, ShoppingBag } from "lucide-react";
+import { ContactButtons, QuickStrip, WHATSAPP_GREEN, WhatsAppIcon, telHref, whatsappHref } from "@/components/contact";
 import { JonnyBee } from "@/components/brand";
 import { InstallAppButton } from "@/components/install-app";
 import { BannerSlideshow, SHOP_SLIDES } from "@/components/banner-slideshow";
@@ -52,7 +53,19 @@ function StartPage() {
             <JonnyBee className="block text-2xl" />
             <span className="mt-0.5 block truncate text-[11px] font-bold tracking-wide text-sea uppercase sm:text-xs">Son and Daughter</span>
           </span>
-          <InstallAppButton compact className="min-h-9 text-sm" />
+          <span className="flex shrink-0 items-center gap-2">
+            <a
+              href={whatsappHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex size-10 items-center justify-center gap-1.5 rounded-full text-sm font-bold text-white sm:h-9 sm:w-auto sm:px-3"
+              style={{ backgroundColor: WHATSAPP_GREEN }}
+              aria-label={`Chat with JonnyBee on WhatsApp, ${SITE.phone}`}
+            >
+              <WhatsAppIcon className="size-5 sm:size-4" /> <span className="hidden sm:inline">WhatsApp</span>
+            </a>
+            <InstallAppButton compact className="min-h-9 text-sm" />
+          </span>
         </div>
       </header>
 
@@ -64,6 +77,12 @@ function StartPage() {
             </p>
             <h1 className="mt-4 font-display text-3xl leading-tight font-extrabold text-navy sm:text-4xl">Welcome to JonnyBee. Where would you like to go?</h1>
             <p className="mt-3 text-lg text-muted">Choose a service below. Each one opens its own pages.</p>
+          </div>
+
+          <div className="mx-auto mt-6 max-w-4xl">
+            <QuickStrip icon={<MessageCircle className="size-6" aria-hidden />} action={<ContactButtons />}>
+              Questions? Call or WhatsApp us on <strong className="whitespace-nowrap">{SITE.phone}</strong>.
+            </QuickStrip>
           </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -115,6 +134,9 @@ function StartPage() {
           <span className="flex flex-wrap gap-x-5 gap-y-1">
             <a href={`mailto:${SITE.inbox}`} className="inline-flex min-h-7 items-center gap-1.5 hover:text-white">
               <Mail className="size-4" aria-hidden /> {SITE.inbox}
+            </a>
+            <a href={telHref()} className="inline-flex min-h-7 items-center gap-1.5 hover:text-white">
+              <Phone className="size-4" aria-hidden /> {SITE.phone}
             </a>
             <Link to="/manage" className="inline-flex min-h-7 items-center hover:text-white">Staff login</Link>
           </span>

@@ -14,8 +14,10 @@ export const SITE = {
   promise: "Let us care for your loved ones at home!",
   /** Receives every form submission (applications, care requests, order alerts). */
   inbox: "beagracelyn@gmail.com",
-  phone: env.VITE_CONTACT_PHONE ?? "",
-  whatsapp: env.VITE_CONTACT_WHATSAPP ?? "",
+  /** Call and WhatsApp share one line. */
+  phone: env.VITE_CONTACT_PHONE ?? "024 222 5090",
+  whatsapp: env.VITE_CONTACT_WHATSAPP ?? "0242225090",
+  domain: "jonnybee.org",
   momoMerchant: env.VITE_MOMO_MERCHANT_NUMBER ?? "",
   momoMerchantName: env.VITE_MOMO_MERCHANT_NAME ?? "JonnyBee Online Trading Platform",
 } as const;

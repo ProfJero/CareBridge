@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search, SlidersHorizontal, Store, Truck, Wallet, X, ShieldCheck } from "lucide-react";
 import { BannerSlideshow, SHOP_SLIDES } from "@/components/banner-slideshow";
+import { QuickStrip } from "@/components/contact";
+import { useSession } from "@/lib/session";
 import { SiteShell } from "@/components/site-shell";
 import { ProductCard, ProductGridSkeleton } from "@/components/shop/product-card";
 import { categoryIcon } from "@/components/shop/product-image";
@@ -57,6 +59,7 @@ export const Route = createFileRoute("/shop/")({
 });
 
 function ShopPage() {
+  const { store } = useSession();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/shop/" });
   const { data: categories } = useCategories();
@@ -168,7 +171,19 @@ function ShopPage() {
 
   return (
     <SiteShell>
-      <section className="mx-auto grid max-w-7xl gap-4 px-3 pt-3 sm:px-5 sm:pt-5 lg:grid-cols-[1.15fr_1fr] lg:items-stretch">
+      <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5">
+        <QuickStrip
+          icon={<Store className="size-6" aria-hidden />}
+          action={
+            <Link to="/sell" className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-sea px-4 font-semibold whitespace-nowrap text-on-sea hover:bg-sea-2 sm:w-auto">
+              {store ? "Go to my shop" : "Open your shop — it's free"}
+            </Link>
+          }
+        >
+          {store ? <>Welcome back! Manage your products and orders in <strong>{store.name}</strong>.</> : "Sell your products to families across Assin Municipality and beyond."}
+        </QuickStrip>
+      </div>
+      <section className="mx-auto grid max-w-7xl gap-4 px-3 pt-3 sm:px-5 sm:pt-4 lg:grid-cols-[1.15fr_1fr] lg:items-stretch">
         {!search.q && !search.cat ? (
           <BannerSlideshow
             slides={SHOP_SLIDES}
@@ -334,15 +349,6 @@ function ShopPage() {
             )}
           </div>
 
-          <div className="mt-10 flex flex-col items-start gap-3 rounded-2xl bg-mint p-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-center gap-3 text-lg text-ink">
-              <Store className="size-6 shrink-0 text-sea" aria-hidden />
-              Sell your products to families across Assin Municipality and beyond.
-            </p>
-            <Link to="/sell" className="inline-flex h-11 shrink-0 items-center rounded-xl bg-sea px-4 font-semibold text-on-sea">
-              Open your shop — it's free
-            </Link>
-          </div>
         </div>
       </div>
 

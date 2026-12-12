@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build and deploy to Cloudflare Pages (project "jonnybee" → https://jonnybee.pages.dev).
+ * Build and deploy to Cloudflare Pages (project "jonnybee", served at https://jonnybee.org).
  *
  *   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node scripts/deploy-cloudflare.mjs [--branch main]
  *
@@ -37,13 +37,46 @@ const patched = source.replace(/if \(env\.ASSETS && isPublicAssetURL\(url\.pathn
 if (patched === source) throw new Error("Could not find the ASSETS passthrough in the worker entry; Nitro output changed.");
 writeFileSync(entry, patched);
 
+// Send old and alternate addresses to the main domain, keeping the path and query,
+// and add standard security headers to every response.
+// Preview URLs (<hash>.jonnybee.pages.dev) are left alone so each deploy can still be checked.
+const wrapper = join(out, "_worker.js", "canonical.js");
+writeFileSync(
+  wrapper,
+  `import worker from "./index.js";
+const CANONICAL = "jonnybee.org";
+const MOVED = new Set(["jonnybee.pages.dev", "www.jonnybee.org"]);
+export default {
+  ...worker,
+  fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (MOVED.has(url.hostname)) {
+      url.hostname = CANONICAL;
+      url.protocol = "https:";
+      url.port = "";
+      return Response.redirect(url.toString(), 301);
+    }
+    return Promise.resolve(worker.fetch(request, env, ctx)).then((response) => {
+      const secured = new Response(response.body, response);
+      const h = secured.headers;
+      if (url.hostname === CANONICAL) h.set("Strict-Transport-Security", "max-age=31536000");
+      h.set("X-Content-Type-Options", "nosniff");
+      h.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+      return secured;
+    });
+  },
+};
+`,
+);
+
 // One self-contained module for the deployments API.
 const single = join(out, "single");
 mkdirSync(single, { recursive: true });
 run("npx", [
   "-y",
   "esbuild@0.25.10",
-  entry,
+  wrapper,
   "--bundle",
   "--format=esm",
   "--platform=neutral",
@@ -79,4 +112,4 @@ const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ac
 });
 const body = await response.json();
 if (!body.success) throw new Error(`Deploy failed: ${JSON.stringify(body.errors)}`);
-console.log(`Deployed ${body.result.url} (${body.result.environment}) → https://${project}.pages.dev`);
+console.log(`Deployed ${body.result.url} (${body.result.environment}) → https://jonnybee.org`);
