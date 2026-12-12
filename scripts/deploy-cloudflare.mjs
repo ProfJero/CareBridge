@@ -2,7 +2,7 @@
 /**
  * Build and deploy to Cloudflare Pages (project "jonnybee", served at https://jonnybee.org).
  *
- *   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node scripts/deploy-cloudflare.mjs [--branch main]
+ *   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node scripts/deploy-cloudflare.mjs [--branch <branch>]
  *
  * Static files are bundled into the server worker (Nitro `serveStatic: "inline"`), and the
  * worker is bundled into one `_worker.js` and sent straight to the Pages deployments API,
