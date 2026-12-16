@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { cdnImage } from "@/lib/cloudinary";
 import { Link } from "@tanstack/react-router";
 import {
   BadgeCheck,
@@ -101,7 +102,7 @@ export function SellerLayout({
         </div>
         <div className="mx-3 mt-3 flex items-center gap-2.5 rounded-xl bg-paper p-2.5">
           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-mint font-extrabold text-sea">
-            {store.logo_url ? <img src={store.logo_url} alt="" className="size-full object-cover" /> : store.name[0]?.toUpperCase()}
+            {store.logo_url ? <img src={cdnImage(store.logo_url, 80)} alt="" className="size-full object-cover" /> : store.name[0]?.toUpperCase()}
           </span>
           <span className="min-w-0">
             <span className="flex items-center gap-1 truncate text-sm font-bold">

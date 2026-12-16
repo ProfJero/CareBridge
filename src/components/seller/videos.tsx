@@ -1,18 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Clapperboard, ExternalLink, Eye, EyeOff, Link2, Plus, Trash2, UploadCloud } from "lucide-react";
+import { Clapperboard, ExternalLink, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Btn, Card, Empty, Field, PageHeader, inputCls, relTime } from "@/components/manage/kit";
-import { ShortVideoInput } from "@/components/media-upload";
+import { VideoSourceInput } from "@/components/media-upload";
 import { STORE_VIDEO_SELECT, StoreVideoPlayer, StoreVideoThumb } from "@/components/shop/store-videos";
 import { Modal } from "@/components/ui";
-import { youtubeId } from "@/lib/cloudinary";
+import { refToColumns, type VideoRef } from "@/lib/video-ref";
 import { errText, must, sb } from "@/lib/supabase";
 import type { Store, StoreVideo } from "@/lib/types";
-import { cn } from "@/lib/cn";
 
-type Source = "upload" | "youtube";
 
 /** Seller centre → Videos: post product videos that show on the shop page and product pages. */
 export function SellerVideos({ store }: { store: Store }) {
@@ -26,11 +24,9 @@ export function SellerVideos({ store }: { store: Store }) {
     queryFn: async () => must(await sb().from("products").select("id,title").eq("store_id", store.id).order("title")) as { id: string; title: string }[],
   });
 
-  const [source, setSource] = useState<Source>("upload");
+  const [video, setVideo] = useState<VideoRef | null>(null);
   const [title, setTitle] = useState("");
   const [productId, setProductId] = useState("");
-  const [uploaded, setUploaded] = useState<string | null>(null);
-  const [link, setLink] = useState("");
   const [description, setDescription] = useState("");
   const [playing, setPlaying] = useState<StoreVideo | null>(null);
 
@@ -43,27 +39,18 @@ export function SellerVideos({ store }: { store: Store }) {
     mutationFn: async () => {
       const name = title.trim();
       if (name.length < 2) throw new Error("Give the video a short title, e.g. “Ladies sandals — all colours”.");
-      let yt: string | null = null;
-      let url: string | null = null;
-      if (source === "youtube") {
-        yt = youtubeId(link);
-        if (!yt) throw new Error("Paste a YouTube link, e.g. https://youtu.be/… or https://www.youtube.com/shorts/…");
-      } else {
-        if (!uploaded) throw new Error("Upload a video from your phone first.");
-        url = uploaded;
-      }
+      if (!video) throw new Error("Add a video first: upload one, or paste a YouTube or TikTok link.");
       must(
         await sb()
           .from("store_videos")
-          .insert({ store_id: store.id, product_id: productId || null, title: name.slice(0, 120), description: description.trim().slice(0, 600), youtube_id: yt, video_url: url }),
+          .insert({ store_id: store.id, product_id: productId || null, title: name.slice(0, 120), description: description.trim().slice(0, 600), ...refToColumns(video) }),
       );
     },
     onSuccess: () => {
       toast.success("Video posted — customers can watch it on your shop page");
       setTitle("");
       setProductId("");
-      setUploaded(null);
-      setLink("");
+      setVideo(null);
       setDescription("");
       refresh();
     },
@@ -109,32 +96,7 @@ export function SellerVideos({ store }: { store: Store }) {
       <div className="grid gap-4 xl:grid-cols-[1fr_1.3fr]">
         <Card title="Post a video">
           <form onSubmit={submit} className="grid gap-3">
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-paper p-1" role="radiogroup" aria-label="Video source">
-              {(
-                [
-                  { id: "upload", label: "From my phone", icon: UploadCloud },
-                  { id: "youtube", label: "YouTube link", icon: Link2 },
-                ] as const
-              ).map((o) => (
-                <button
-                  key={o.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={source === o.id}
-                  onClick={() => setSource(o.id)}
-                  className={cn("inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-bold", source === o.id ? "bg-white text-sea-2 shadow-sm" : "text-muted")}
-                >
-                  <o.icon className="size-4" aria-hidden /> {o.label}
-                </button>
-              ))}
-            </div>
-            {source === "upload" ? (
-              <ShortVideoInput value={uploaded} onChange={setUploaded} folder="videos" label="Choose a video from your gallery" />
-            ) : (
-              <Field label="YouTube link" hint="A video or Short from your YouTube channel">
-                <input className={inputCls} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://youtu.be/…" inputMode="url" />
-              </Field>
-            )}
+            <VideoSourceInput value={video} onChange={setVideo} folder="videos" />
             <Field label="Title">
               <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="e.g. New ladies sandals — all colours" />
             </Field>
@@ -157,7 +119,7 @@ export function SellerVideos({ store }: { store: Store }) {
                 rows={3}
               />
             </Field>
-            <Btn type="submit" tone="primary" disabled={create.isPending || (source === "upload" && !uploaded)}>
+            <Btn type="submit" tone="primary" disabled={create.isPending || !video}>
               <Plus className="size-4" aria-hidden /> {create.isPending ? "Posting…" : "Post video"}
             </Btn>
           </form>
@@ -178,7 +140,7 @@ export function SellerVideos({ store }: { store: Store }) {
                     <span className="block font-bold text-ink">{v.title}</span>
                     <span className="block text-sm text-faint">
                       {v.product ? `${v.product.title} · ` : ""}
-                      {v.youtube_id ? "YouTube" : "Upload"} · {relTime(v.created_at)}
+                      {v.youtube_id ? "YouTube" : v.tiktok_id ? "TikTok" : "Upload"} · {relTime(v.created_at)}
                     </span>
                   </span>
                   <Badge tone={v.published ? "green" : "gray"}>{v.published ? "Showing" : "Hidden"}</Badge>

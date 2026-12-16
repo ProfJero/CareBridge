@@ -1,6 +1,8 @@
 import { Play } from "lucide-react";
 import { ytThumb } from "@/lib/cloudinary";
+import { TikTokMark, VideoFrame } from "@/components/video-frame";
 import type { Video } from "@/lib/types";
+import { refFromColumns } from "@/lib/video-ref";
 
 export function videoThumb(video: Video) {
   if (video.thumbnail_url) return video.thumbnail_url;
@@ -16,27 +18,8 @@ export function formatDuration(seconds: number | null) {
 }
 
 export function VideoEmbed({ video, autoplay = true }: { video: Video; autoplay?: boolean }) {
-  if (video.source === "youtube" && video.youtube_id) {
-    return (
-      <iframe
-        className="aspect-video w-full rounded-2xl bg-black"
-        src={`https://www.youtube-nocookie.com/embed/${video.youtube_id}?rel=0&modestbranding=1${autoplay ? "&autoplay=1" : ""}`}
-        title={video.title}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-      />
-    );
-  }
-  return (
-    <video
-      className="aspect-video w-full rounded-2xl bg-black"
-      src={video.video_url ?? undefined}
-      poster={video.thumbnail_url ?? undefined}
-      controls
-      autoPlay={autoplay}
-      playsInline
-    />
-  );
+  const ref = refFromColumns(video);
+  return ref ? <VideoFrame video={ref} title={video.title} autoplay={autoplay} /> : null;
 }
 
 export function VideoCard({ video, onPlay }: { video: Video; onPlay: (video: Video) => void }) {
@@ -48,6 +31,13 @@ export function VideoCard({ video, onPlay }: { video: Video; onPlay: (video: Vid
       className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card text-left transition-shadow hover:shadow-md"
     >
       <span className="relative block aspect-video overflow-hidden bg-navy">
+        {!thumb && video.source === "tiktok" ? (
+          <span className="absolute inset-0 grid place-items-center bg-[#111] text-white">
+            <span className="flex items-center gap-1.5 text-sm font-bold">
+              <TikTokMark className="size-6" /> TikTok
+            </span>
+          </span>
+        ) : null}
         {thumb ? (
           <img src={thumb} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
         ) : null}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { cdnImage } from "@/lib/cloudinary";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, ChevronRight, Clapperboard, Play, Heart, MapPin, MessageCircle, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
@@ -15,6 +16,8 @@ import { useSession } from "@/lib/session";
 import { errText, must, sb } from "@/lib/supabase";
 import { PRODUCT_SELECT, type Product, type Review, type StoreVideo } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { refFromUrl } from "@/lib/video-ref";
+import { VideoFrame } from "@/components/video-frame";
 
 export const Route = createFileRoute("/shop/product/$id")({
   component: ProductPage,
@@ -117,6 +120,7 @@ function ProductPage() {
     stock: product.stock,
   };
   const sellerContact = product.store?.whatsapp || product.store?.phone;
+  const productVideo = refFromUrl(product.video_url);
 
   return (
     <SiteShell>
@@ -137,14 +141,16 @@ function ProductPage() {
 
         <div className="mt-5 grid gap-8 lg:grid-cols-2 lg:gap-12">
           <div>
-            <div className="aspect-square overflow-hidden rounded-3xl border border-line bg-card">
-              {imageIndex === -1 && product.video_url ? (
-                <video src={product.video_url} controls autoPlay muted playsInline loop className="size-full bg-black object-contain" />
-              ) : (
+            {imageIndex === -1 && productVideo ? (
+              <div className="overflow-hidden rounded-3xl border border-line bg-black">
+                <VideoFrame video={productVideo} title={`${product.title} video`} autoplay rounded={false} />
+              </div>
+            ) : (
+              <div className="aspect-square overflow-hidden rounded-3xl border border-line bg-card">
                 <ProductImage src={images[Math.max(0, imageIndex)]} alt={product.title} icon={product.category?.icon} seed={product.id} width={1000} />
-              )}
-            </div>
-            {images.length > 1 || product.video_url ? (
+              </div>
+            )}
+            {images.length > 1 || productVideo ? (
               <div className="mt-3 flex gap-2 overflow-x-auto">
                 {images.map((src, index) => (
                   <button
@@ -160,7 +166,7 @@ function ProductPage() {
                     <ProductImage src={src} alt="" icon={product.category?.icon} seed={product.id} width={160} />
                   </button>
                 ))}
-                {product.video_url ? (
+                {productVideo ? (
                   <button
                     type="button"
                     onClick={() => setImageIndex(-1)}
@@ -272,7 +278,7 @@ function ProductPage() {
             {product.store ? (
               <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-card p-5">
                 <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-mint text-xl font-bold text-sea">
-                  {product.store.logo_url ? <img src={product.store.logo_url} alt="" className="size-full object-cover" /> : product.store.name[0]}
+                  {product.store.logo_url ? <img src={cdnImage(product.store.logo_url, 100)} alt="" className="size-full object-cover" /> : product.store.name[0]}
                 </span>
                 <div className="min-w-[10rem] flex-1">
                   <p className="text-sm text-faint">Sold by</p>

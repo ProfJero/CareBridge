@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ImageListInput, ShortVideoInput, SingleImageInput } from "@/components/media-upload";
+import { ImageListInput, SingleImageInput, VideoSourceInput } from "@/components/media-upload";
+import { refFromUrl, refToUrl } from "@/lib/video-ref";
 import { Button, ErrorNote, Field, controlClass } from "@/components/ui";
 import { NEARBY_TOWNS, SITE } from "@/lib/config";
 import { slugify } from "@/lib/format";
@@ -117,8 +118,8 @@ export function StoreForm({ store, onSaved }: { store?: Store | null; onSaved: (
       </div>
       <div>
         <p className="mb-1 text-base font-semibold text-ink">Shop or product video (optional)</p>
-        <p className="mb-2 text-sm text-faint">A short clip showing what you sell. It plays on your shop page.</p>
-        <ShortVideoInput value={video} onChange={setVideo} folder="stores" />
+        <p className="mb-2 text-sm text-faint">Upload a short clip, or paste a YouTube or TikTok link. It plays on your shop page.</p>
+        <VideoSourceInput value={refFromUrl(video)} onChange={(ref) => setVideo(refToUrl(ref))} folder="stores" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <SingleImageInput label="Logo (optional)" value={logo} onChange={setLogo} folder="stores" />
@@ -214,8 +215,8 @@ export function ProductEditor({
       </div>
       <div>
         <p className="mb-1 text-base font-semibold text-ink">Short product video (optional)</p>
-        <p className="mb-2 text-sm text-faint">Show the product in use. Any video from your gallery, up to 60 seconds. Large videos are made smaller for you.</p>
-        <ShortVideoInput value={video} onChange={setVideo} folder="products" />
+        <p className="mb-2 text-sm text-faint">Show the product in use: upload a short clip (we make it smaller for you), or paste a YouTube or TikTok link.</p>
+        <VideoSourceInput value={refFromUrl(video)} onChange={(ref) => setVideo(refToUrl(ref))} folder="products" />
       </div>
       <Field label="Product name">
         <input className={controlClass} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} required />

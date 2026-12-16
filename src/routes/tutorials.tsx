@@ -77,7 +77,7 @@ const GUIDES: Record<(typeof TUTORIAL_TOPICS)[number], { title: string; steps: s
     {
       title: "Add products and handle orders",
       steps: [
-        "In your Seller centre, go to Products → Add product. Add photos or screenshots from your gallery, a short video (up to 60 seconds), price and stock. You can also post more product videos under Videos.",
+        "In your Seller centre, go to Products → Add product. Add photos or screenshots from your gallery, a video (a short upload, or a YouTube or TikTok link), price and stock. You can also post more product videos under Videos.",
         "When an order arrives, open Orders and tap Accept, then Mark sent, then Mark delivered.",
         "Use Marketing to share your shop on WhatsApp and Facebook or print your QR poster.",
         "Create Promo codes to reward customers.",

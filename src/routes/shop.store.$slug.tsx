@@ -16,6 +16,9 @@ import { ProductCard, ProductGridSkeleton } from "@/components/shop/product-card
 import { NoVideosYet, StoreVideoGrid, useStoreVideos } from "@/components/shop/store-videos";
 import { EmptyState, Spinner } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { cdnImage } from "@/lib/cloudinary";
+import { refFromUrl } from "@/lib/video-ref";
+import { VideoFrame } from "@/components/video-frame";
 import { shortDate, waLink } from "@/lib/format";
 import { trackView, useProducts } from "@/lib/queries";
 import { useSession } from "@/lib/session";
@@ -76,12 +79,13 @@ function StorePage() {
   }
   const s = store.data;
   const contact = s.whatsapp || s.phone;
+  const shopVideo = refFromUrl(s.video_url);
   return (
     <SiteShell>
       <section className="relative bg-navy text-on-navy">
         {s.banner_url ? (
           <img
-            src={s.banner_url}
+            src={cdnImage(s.banner_url, 1600)}
             alt=""
             className="absolute inset-0 size-full object-cover opacity-30"
           />
@@ -89,7 +93,7 @@ function StorePage() {
         <div className="relative mx-auto flex max-w-7xl flex-wrap items-center gap-5 px-5 py-10">
           <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-mint text-3xl font-bold text-sea">
             {s.logo_url ? (
-              <img src={s.logo_url} alt="" className="size-full object-cover" />
+              <img src={cdnImage(s.logo_url, 160)} alt="" className="size-full object-cover" />
             ) : (
               s.name[0]
             )}
@@ -159,16 +163,9 @@ function StorePage() {
         </div>
       </section>
       <div className="mx-auto max-w-7xl px-5 py-8">
-        {s.video_url ? (
+        {shopVideo ? (
           <div className="mb-8 max-w-2xl overflow-hidden rounded-2xl bg-black ring-1 ring-line">
-            <video
-              src={s.video_url}
-              controls
-              playsInline
-              muted
-              preload="metadata"
-              className="aspect-video w-full"
-            />
+            <VideoFrame video={shopVideo} title={`${s.name} video`} rounded={false} />
           </div>
         ) : null}
         <div className="flex gap-1 border-b border-line" role="tablist" aria-label="Shop content">
@@ -194,7 +191,7 @@ function StorePage() {
                 role="tab"
                 aria-selected={active}
                 className={cn(
-                  "-mb-px inline-flex h-12 items-center gap-2 border-b-[3px] px-3 text-lg font-semibold sm:px-4",
+                  "-mb-px inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 border-b-[3px] px-1.5 text-base font-semibold sm:flex-none sm:gap-2 sm:px-4 sm:text-lg",
                   active ? "border-sea text-ink" : "border-transparent text-muted hover:text-ink",
                 )}
               >

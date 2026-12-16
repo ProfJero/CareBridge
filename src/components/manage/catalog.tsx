@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { cdnImage } from "@/lib/cloudinary";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, ExternalLink, MessageSquare, Pencil, Plus, ShieldCheck, Star, Store as StoreIcon, Trash2, Users } from "lucide-react";
@@ -208,7 +209,7 @@ export function SellersAdmin() {
                     <td className={td}>
                       <div className="flex items-center gap-2.5">
                         <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-mint font-bold text-sea">
-                          {s.logo_url ? <img src={s.logo_url} alt="" className="size-full object-cover" /> : s.name[0]}
+                          {s.logo_url ? <img src={cdnImage(s.logo_url, 80)} alt="" className="size-full object-cover" /> : s.name[0]}
                         </span>
                         <div>
                           <p className="flex items-center gap-1 font-bold">{s.name}{s.verified ? <BadgeCheck className="size-4 text-sea" aria-label="Verified" /> : null}</p>

@@ -112,8 +112,9 @@ export type Video = {
   title: string;
   description: string;
   category: string;
-  source: "youtube" | "cloudinary";
+  source: "youtube" | "cloudinary" | "tiktok";
   youtube_id: string | null;
+  tiktok_id: string | null;
   video_url: string | null;
   thumbnail_url: string | null;
   duration_seconds: number | null;
@@ -162,6 +163,7 @@ export type StoreVideo = {
   title: string;
   description: string;
   youtube_id: string | null;
+  tiktok_id: string | null;
   video_url: string | null;
   published: boolean;
   created_at: string;

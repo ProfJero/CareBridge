@@ -1,10 +1,16 @@
-import { cloudinaryReady, uploadToCloudinary } from "@/lib/cloudinary";
-import { sb } from "@/lib/supabase";
+import { uploadToCloudinary } from "@/lib/cloudinary";
 
-/** Short product videos: small enough to load fast on mobile data. */
-export const MAX_VIDEO_BYTES = 3 * 1024 * 1024;
+/**
+ * All photos and videos go to our Cloudinary cloud. Nothing is uploaded to Supabase:
+ * the database only keeps the Cloudinary link.
+ */
+
+/** Uploaded videos: small enough to load fast on mobile data. Longer ones belong on YouTube or TikTok. */
+export const MAX_VIDEO_BYTES = 2 * 1024 * 1024;
 export const MAX_VIDEO_SECONDS = 60;
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+/** Cloudinary's own limit for an original photo we couldn't shrink (e.g. HEIC). */
+const MAX_ORIGINAL_IMAGE_BYTES = 10 * 1024 * 1024;
 /** Phone videos up to this size are shrunk in the browser instead of being rejected. */
 export const MAX_SOURCE_VIDEO_BYTES = 200 * 1024 * 1024;
 
@@ -24,27 +30,13 @@ export const videoTypeOf = (file: File) => {
   return fromName ?? (file.type.startsWith("video/") ? file.type : "");
 };
 
-async function currentUserId() {
-  const { data } = await sb().auth.getSession();
-  const id = data.session?.user.id;
-  if (!id) throw new Error("Please sign in to upload files.");
-  return id;
-}
-
-/** Upload to the public Supabase "media" bucket under the user's own folder. */
-async function uploadToSupabase(file: Blob, folder: string, ext: string, contentType: string) {
-  const uid = await currentUserId();
-  const path = `${uid}/${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await sb().storage.from("media").upload(path, file, { contentType, cacheControl: "31536000", upsert: false });
-  if (error) {
-    if (/exceeded|too large|payload/i.test(error.message)) throw new Error("That file is too large. Please keep it under 3 MB.");
-    if (/mime|type/i.test(error.message)) throw new Error("This file type can't be uploaded. Please choose a photo or an MP4 video.");
-    throw new Error(error.message);
-  }
-  return sb().storage.from("media").getPublicUrl(path).data.publicUrl;
-}
-
 // ───────────────────────── photos ─────────────────────────
+
+class UndecodableImage extends Error {
+  constructor() {
+    super("This photo can't be opened in this browser.");
+  }
+}
 
 type Decoded = { source: CanvasImageSource; width: number; height: number; done: () => void };
 
@@ -63,9 +55,7 @@ async function decodeImage(file: Blob): Promise<Decoded> {
     await img.decode();
   } catch {
     URL.revokeObjectURL(url);
-    throw new Error(
-      "This photo's format can't be opened here (often an iPhone HEIC photo). Take a screenshot of it, or set the camera to “Most Compatible”, then try again.",
-    );
+    throw new UndecodableImage();
   }
   return { source: img, width: img.naturalWidth, height: img.naturalHeight, done: () => URL.revokeObjectURL(url) };
 }
@@ -106,15 +96,43 @@ export async function prepareImage(file: File): Promise<{ blob: Blob; ext: strin
   }
 }
 
+const isHeic = (file: File) => /image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+
+/** Insert Cloudinary's automatic format so phones that can't show HEIC get JPEG/WebP instead. */
+const withAutoFormat = (url: string) => url.replace("/image/upload/", "/image/upload/f_auto,q_auto/");
+
+/**
+ * Upload one photo to Cloudinary. Large photos are shrunk in the browser first. If the browser
+ * can't open the photo (usually an iPhone HEIC on Android or a computer), the original is sent
+ * and Cloudinary converts it when shown.
+ */
 export async function uploadImage(file: File, folder: string, onProgress?: (n: number) => void): Promise<string> {
   if (!isImageFile(file)) throw new Error(`${file.name} is not a photo. Choose a picture or screenshot from your gallery.`);
-  if (cloudinaryReady() && file.type.startsWith("image/")) return (await uploadToCloudinary(file, "image", folder, onProgress)).url;
-  onProgress?.(10);
-  const { blob, ext, type } = await prepareImage(file);
-  onProgress?.(40);
-  const url = await uploadToSupabase(blob, folder, ext, type);
+  onProgress?.(5);
+  let prepared: { blob: Blob; ext: string } | null = null;
+  try {
+    prepared = await prepareImage(file);
+  } catch (error) {
+    if (!(error instanceof UndecodableImage)) throw error;
+    if (file.size > MAX_ORIGINAL_IMAGE_BYTES) throw new Error(`${file.name} is larger than 10 MB and can't be resized here. Please choose a smaller photo or a screenshot.`);
+  }
+  const name = file.name.replace(/\.[^.]+$/, "") || "photo";
+  const result = prepared
+    ? await uploadToCloudinary(prepared.blob, "image", folder, (n) => onProgress?.(10 + Math.round(n * 0.9)), `${name}.${prepared.ext}`)
+    : await uploadToCloudinary(file, "image", folder, (n) => onProgress?.(10 + Math.round(n * 0.9)));
   onProgress?.(100);
-  return url;
+  return prepared && !isHeic(file) ? result.url : withAutoFormat(result.url);
+}
+
+/** A pasted image link is copied into our Cloudinary cloud, so every photo is served the same way. */
+export async function importImageLink(link: string, folder: string): Promise<string> {
+  const url = link.trim();
+  if (!/^https:\/\/[^\s]+$/i.test(url)) throw new Error("Paste a full image link starting with https://");
+  try {
+    return (await uploadToCloudinary(url, "image", folder)).url;
+  } catch {
+    throw new Error("We couldn't copy a photo from that link. Make sure it opens a picture, or download it and upload it instead.");
+  }
 }
 
 // ───────────────────────── videos ─────────────────────────
@@ -158,14 +176,14 @@ function recorderType() {
 }
 
 /**
- * Re-record a phone video at a lower size so it fits under 3 MB. Plays the clip into a
+ * Re-record a phone video at a lower size so it fits under 2 MB. Plays the clip into a
  * canvas (max 854px wide) and records it with a bitrate picked from its length. Takes about
  * as long as the video itself; the page must stay open.
  */
 export async function shrinkVideo(file: File, onProgress?: (n: number) => void): Promise<{ blob: Blob; type: string; ext: string }> {
-  if (!canShrinkVideo()) throw new Error("This browser can't shrink videos. Record a shorter clip (10–20 seconds) or use a lower video quality.");
+  if (!canShrinkVideo()) throw new VideoTooBig(file.size);
   const type = recorderType();
-  if (!type) throw new Error("This browser can't shrink videos. Record a shorter clip or use a lower video quality.");
+  if (!type) throw new VideoTooBig(file.size);
 
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
@@ -180,7 +198,7 @@ export async function shrinkVideo(file: File, onProgress?: (n: number) => void):
   try {
     await new Promise<void>((resolve, reject) => {
       video.onloadedmetadata = () => resolve();
-      video.onerror = () => reject(new Error("This video can't be opened in the browser. Try an MP4 video from your camera."));
+      video.onerror = () => reject(new VideoTooBig(file.size));
     });
     const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 30;
     if (duration > MAX_VIDEO_SECONDS) throw new Error(`This video is ${Math.round(duration)} seconds long. Please choose a clip under ${MAX_VIDEO_SECONDS} seconds.`);
@@ -206,10 +224,10 @@ export async function shrinkVideo(file: File, onProgress?: (n: number) => void):
       cleanup.push(() => void audio.close());
     }
 
-    // ~2.6 MB budget leaves headroom for container overhead and encoder overshoot.
-    const budgetBits = 2.6 * 1024 * 1024 * 8;
-    const audioBits = stream.getAudioTracks().length ? 48_000 : 0;
-    const videoBits = Math.max(120_000, Math.min(1_200_000, Math.floor(budgetBits / duration) - audioBits));
+    // ~1.7 MB budget leaves headroom under the 2 MB limit for container overhead and encoder overshoot.
+    const budgetBits = 1.7 * 1024 * 1024 * 8;
+    const audioBits = stream.getAudioTracks().length ? 40_000 : 0;
+    const videoBits = Math.max(80_000, Math.min(1_000_000, Math.floor(budgetBits / duration) - audioBits));
     const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: videoBits, audioBitsPerSecond: audioBits || undefined });
     const chunks: Blob[] = [];
     recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -239,7 +257,6 @@ export async function shrinkVideo(file: File, onProgress?: (n: number) => void):
 
     const base = type.split(";")[0];
     const blob = new Blob(chunks, { type: base });
-    if (blob.size > MAX_VIDEO_BYTES) throw new Error("This video is still larger than 3 MB after shrinking. Please choose a shorter clip.");
     onProgress?.(100);
     return { blob, type: base, ext: base === "video/mp4" ? "mp4" : "webm" };
   } finally {
@@ -247,42 +264,46 @@ export async function shrinkVideo(file: File, onProgress?: (n: number) => void):
   }
 }
 
-/** Checks a video before upload. Returns whether it needs shrinking. */
+const USE_A_LINK = "Put it on YouTube or TikTok and paste the link instead.";
+
+/** A video that is (still) over 2 MB. Uploading is blocked; a YouTube or TikTok link works for any length. */
+export class VideoTooBig extends Error {
+  constructor(bytes: number) {
+    super(`This video is ${formatMb(bytes)} — uploads must be under ${formatMb(MAX_VIDEO_BYTES)}, even after we shrink it. ${USE_A_LINK}`);
+  }
+}
+
+/** Checks a video before upload. */
 export async function checkShortVideo(file: File) {
   const type = videoTypeOf(file);
   if (!type) throw new Error(`${file.name} is not a video. Choose a video from your gallery (MP4, MOV, WebM or 3GP).`);
-  if (file.size > MAX_SOURCE_VIDEO_BYTES) throw new Error(`This video is ${formatMb(file.size)}. Please choose a shorter clip.`);
+  if (file.size > MAX_SOURCE_VIDEO_BYTES) throw new Error(`This video is ${formatMb(file.size)}, too big to shrink on a phone. ${USE_A_LINK}`);
   const seconds = await videoDuration(file);
-  if (seconds > MAX_VIDEO_SECONDS) throw new Error(`This video is ${Math.round(seconds)} seconds long. Keep product videos under ${MAX_VIDEO_SECONDS} seconds.`);
+  if (seconds > MAX_VIDEO_SECONDS) throw new Error(`This video is ${Math.round(seconds)} seconds long. Uploads can be up to ${MAX_VIDEO_SECONDS} seconds. ${USE_A_LINK}`);
   return { type, seconds, needsShrink: file.size > MAX_VIDEO_BYTES };
 }
 
 export type VideoStage = "checking" | "shrinking" | "uploading";
+export type PreparedVideo = { blob: Blob; fileName: string; seconds: number };
 
-export async function uploadShortVideo(
-  file: File,
-  folder: string,
-  onProgress?: (n: number) => void,
-  onStage?: (stage: VideoStage) => void,
-): Promise<string> {
+/** Check and, if needed, shrink a video. The final size is checked before anything is sent. */
+export async function prepareShortVideo(file: File, onProgress?: (n: number) => void, onStage?: (stage: VideoStage) => void): Promise<PreparedVideo> {
   onStage?.("checking");
-  const { type, needsShrink } = await checkShortVideo(file);
+  const { type, seconds, needsShrink } = await checkShortVideo(file);
   let blob: Blob = file;
-  let contentType = type;
   let ext = Object.entries(VIDEO_TYPES).find(([, t]) => t === type)?.[0] ?? "mp4";
   if (needsShrink) {
     onStage?.("shrinking");
     const shrunk = await shrinkVideo(file, onProgress);
     blob = shrunk.blob;
-    contentType = shrunk.type;
     ext = shrunk.ext;
-  } else if (cloudinaryReady()) {
-    onStage?.("uploading");
-    return (await uploadToCloudinary(file, "video", folder, onProgress)).url;
   }
-  onStage?.("uploading");
-  onProgress?.(20);
-  const url = await uploadToSupabase(blob, folder, ext, contentType);
-  onProgress?.(100);
-  return url;
+  if (blob.size > MAX_VIDEO_BYTES) throw new VideoTooBig(blob.size);
+  const base = file.name.replace(/\.[^.]+$/, "") || "video";
+  return { blob, fileName: `${base}.${ext}`, seconds };
+}
+
+export async function uploadPreparedVideo(video: PreparedVideo, folder: string, onProgress?: (n: number) => void) {
+  if (video.blob.size > MAX_VIDEO_BYTES) throw new VideoTooBig(video.blob.size);
+  return uploadToCloudinary(video.blob, "video", folder, onProgress, video.fileName);
 }

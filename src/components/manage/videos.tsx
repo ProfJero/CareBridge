@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Film, Pencil, Trash2, UploadCloud, Youtube } from "lucide-react";
+import { Film, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/manage/kit";
 import { videoThumb } from "@/components/video-player";
 import { Button, EmptyState, ErrorNote, Field, Modal, Spinner, StatusPill, controlClass } from "@/components/ui";
-import { cloudinaryReady, uploadToCloudinary, youtubeId } from "@/lib/cloudinary";
+import { VideoSourceInput } from "@/components/media-upload";
+import { refFromColumns, refToColumns, uploadPoster, type VideoRef } from "@/lib/video-ref";
 import { errText, must, sb } from "@/lib/supabase";
 import type { Video } from "@/lib/types";
 import { LANGUAGE_LABEL, TUTORIAL_TOPICS } from "@/lib/tutorials";
@@ -14,10 +15,7 @@ const VIDEO_CATEGORIES = ["Care tips", "Caregiver training", "Elderly care", "He
 
 function VideoForm({ video, onDone }: { video: Video | null; onDone: () => void }) {
   const queryClient = useQueryClient();
-  const [source, setSource] = useState<"youtube" | "cloudinary">(video?.source ?? "youtube");
-  const [link, setLink] = useState(video?.youtube_id ? `https://www.youtube.com/watch?v=${video.youtube_id}` : "");
-  const [videoUrl, setVideoUrl] = useState(video?.video_url ?? "");
-  const [thumb, setThumb] = useState(video?.thumbnail_url ?? "");
+  const [ref, setRef] = useState<VideoRef | null>(video ? refFromColumns(video) : null);
   const [duration, setDuration] = useState<number | null>(video?.duration_seconds ?? null);
   const [title, setTitle] = useState(video?.title ?? "");
   const [description, setDescription] = useState(video?.description ?? "");
@@ -28,42 +26,21 @@ function VideoForm({ video, onDone }: { video: Video | null; onDone: () => void 
   const [language, setLanguage] = useState<"en" | "tw">(video?.language ?? "en");
   const [topic, setTopic] = useState<string>(video?.topic || TUTORIAL_TOPICS[0]);
   const [sort, setSort] = useState(String(video?.sort ?? 0));
-  const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
-
-  async function upload(file: File | undefined) {
-    if (!file) return;
-    if (file.size > 100 * 1024 * 1024) return setError("Please keep uploads under 100 MB, or put the video on YouTube.");
-    setError("");
-    try {
-      setProgress(0);
-      const result = await uploadToCloudinary(file, "video", "videos", setProgress);
-      setVideoUrl(result.url);
-      setThumb(result.thumbnail ?? "");
-      setDuration(result.duration ?? null);
-      if (!title) setTitle(file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "));
-    } catch (err) {
-      setError(errText(err));
-    } finally {
-      setProgress(null);
-    }
-  }
 
   const save = useMutation({
     mutationFn: async () => {
-      const ytId = source === "youtube" ? youtubeId(link) : null;
-      if (source === "youtube" && !ytId) throw new Error("That does not look like a YouTube link. Paste the full video URL.");
-      if (source === "cloudinary" && !videoUrl) throw new Error("Upload a video file first.");
+      if (!ref) throw new Error("Add a video: upload one, or paste a YouTube or TikTok link.");
       if (title.trim().length < 2) throw new Error("Give the video a title.");
+      const uploaded = ref.kind === "upload";
       const row = {
         title: title.trim(),
         description: description.trim(),
         category,
-        source,
-        youtube_id: ytId,
-        video_url: source === "cloudinary" ? videoUrl : null,
-        thumbnail_url: source === "cloudinary" ? thumb || null : null,
-        duration_seconds: source === "cloudinary" ? duration : null,
+        source: uploaded ? ("cloudinary" as const) : ref.kind,
+        ...refToColumns(ref),
+        thumbnail_url: uploaded ? uploadPoster(ref.url) || null : null,
+        duration_seconds: uploaded ? duration : null,
         published,
         featured,
         is_tutorial: isTutorial,
@@ -89,38 +66,17 @@ function VideoForm({ video, onDone }: { video: Video | null; onDone: () => void 
     save.mutate();
   }
 
-  const ytPreview = source === "youtube" ? youtubeId(link) : null;
-
   return (
     <form onSubmit={submit} className="grid gap-4">
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-paper p-1">
-        <button type="button" onClick={() => setSource("youtube")} className={`flex h-11 items-center justify-center gap-2 rounded-lg font-semibold ${source === "youtube" ? "bg-card shadow-sm" : "text-muted"}`}>
-          <Youtube className="size-5 text-danger" aria-hidden /> YouTube link
-        </button>
-        <button type="button" onClick={() => setSource("cloudinary")} className={`flex h-11 items-center justify-center gap-2 rounded-lg font-semibold ${source === "cloudinary" ? "bg-card shadow-sm" : "text-muted"}`}>
-          <UploadCloud className="size-5 text-sea" aria-hidden /> Upload file
-        </button>
-      </div>
-      {source === "youtube" ? (
-        <Field label="YouTube video link" hint="e.g. https://www.youtube.com/watch?v=… or https://youtu.be/…">
-          <input className={controlClass} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://youtu.be/…" />
-        </Field>
-      ) : cloudinaryReady() ? (
-        <div className="grid gap-2">
-          <label className="grid cursor-pointer place-items-center gap-2 rounded-2xl border-2 border-dashed border-sea/50 bg-mint/40 px-4 py-6 text-center">
-            <UploadCloud className="size-7 text-sea" aria-hidden />
-            <span className="font-semibold text-ink">{progress !== null ? `Uploading… ${progress}%` : videoUrl ? "Replace video file" : "Choose a video file"}</span>
-            <span className="text-sm text-muted">MP4 or MOV, up to 100 MB. Stored on Cloudinary.</span>
-            <input type="file" accept="video/*" className="hidden" onChange={(e) => void upload(e.target.files?.[0])} disabled={progress !== null} />
-          </label>
-          {videoUrl ? <video src={videoUrl} poster={thumb || undefined} controls className="aspect-video w-full rounded-xl bg-black" /> : null}
-        </div>
-      ) : (
-        <p className="rounded-xl bg-gold-bg p-4 text-base text-ink">
-          Cloudinary uploads switch on once the Cloudinary cloud name and upload preset are added to the site settings. Until then, add videos with a YouTube link.
-        </p>
-      )}
-      {ytPreview ? <img src={`https://i.ytimg.com/vi/${ytPreview}/hqdefault.jpg`} alt="YouTube preview" className="aspect-video w-full rounded-xl object-cover" /> : null}
+      <VideoSourceInput
+        value={ref}
+        folder="videos"
+        uploadLabel="Choose a video file"
+        onChange={(next, meta) => {
+          setRef(next);
+          setDuration(meta?.seconds ?? null);
+        }}
+      />
       <Field label="Title">
         <input className={controlClass} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} />
       </Field>
@@ -165,7 +121,7 @@ function VideoForm({ video, onDone }: { video: Video | null; onDone: () => void 
       <ErrorNote>{error}</ErrorNote>
       <div className="flex justify-end gap-2">
         <Button tone="secondary" onClick={onDone}>Cancel</Button>
-        <Button type="submit" disabled={save.isPending || progress !== null}>{save.isPending ? "Saving…" : video ? "Save video" : "Add video"}</Button>
+        <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving…" : video ? "Save video" : "Add video"}</Button>
       </div>
     </form>
   );
@@ -218,7 +174,7 @@ export function VideoManager() {
               </div>
               <div className="flex items-start gap-2 p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold tracking-widest text-sea uppercase">{video.source === "youtube" ? "YouTube" : "Upload"} · {video.is_tutorial ? video.topic : video.category}</p>
+                  <p className="text-xs font-bold tracking-widest text-sea uppercase">{video.source === "youtube" ? "YouTube" : video.source === "tiktok" ? "TikTok" : "Upload"} · {video.is_tutorial ? video.topic : video.category}</p>
                   <p className="mt-1 line-clamp-2 font-semibold text-ink">{video.title}</p>
                 </div>
                 <button type="button" onClick={() => setEditing(video)} className="grid size-10 place-items-center rounded-lg text-navy hover:bg-sky" aria-label={`Edit ${video.title}`}>

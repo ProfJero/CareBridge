@@ -2,7 +2,7 @@
  * Business details shown across the site. Values that differ per deployment can
  * be overridden with VITE_* variables (Cloudflare Pages → Settings → Variables).
  */
-const env = import.meta.env as Record<string, string | undefined>;
+const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 
 export const SITE = {
   name: "JonnyBee Son and Daughter Home Care Services",

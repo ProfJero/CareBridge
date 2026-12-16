@@ -3,7 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Clapperboard, Play, ShoppingBag } from "lucide-react";
 import { Modal } from "@/components/ui";
-import { ytThumb } from "@/lib/cloudinary";
+import { VideoFrame, VideoThumb } from "@/components/video-frame";
+import { refFromColumns } from "@/lib/video-ref";
 import { must, sb } from "@/lib/supabase";
 import type { StoreVideo } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -24,35 +25,15 @@ export function useStoreVideos({ storeId, productId }: { storeId?: string; produ
   });
 }
 
-/** A preview frame: YouTube's thumbnail, or the first moments of an uploaded clip. */
+/** A preview frame: YouTube's thumbnail, a TikTok tile, or a frame of an uploaded clip. */
 export function StoreVideoThumb({ video, className }: { video: StoreVideo; className?: string }) {
-  if (video.youtube_id)
-    return (
-      <img
-        src={ytThumb(video.youtube_id)}
-        alt=""
-        loading="lazy"
-        onError={(e) => (e.currentTarget.style.visibility = "hidden")}
-        className={cn("size-full object-cover", className)}
-      />
-    );
-  if (video.video_url) return <video src={`${video.video_url}#t=0.5`} muted playsInline preload="metadata" className={cn("size-full object-cover", className)} aria-hidden tabIndex={-1} />;
-  return null;
+  const ref = refFromColumns(video);
+  return ref ? <VideoThumb video={ref} className={className} /> : null;
 }
 
 export function StoreVideoPlayer({ video }: { video: StoreVideo }) {
-  if (video.youtube_id) {
-    return (
-      <iframe
-        className="aspect-video w-full rounded-2xl bg-black"
-        src={`https://www.youtube-nocookie.com/embed/${video.youtube_id}?rel=0&modestbranding=1&autoplay=1&playsinline=1`}
-        title={video.title}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-      />
-    );
-  }
-  return <video className="max-h-[70vh] w-full rounded-2xl bg-black" src={video.video_url ?? undefined} controls autoPlay playsInline />;
+  const ref = refFromColumns(video);
+  return ref ? <VideoFrame video={ref} title={video.title} autoplay /> : null;
 }
 
 function StoreVideoCard({ video, onPlay, showProduct }: { video: StoreVideo; onPlay: () => void; showProduct: boolean }) {
