@@ -17,6 +17,7 @@ import {
   useSellerData,
 } from "@/components/seller/sections";
 import { ProductsAdmin } from "@/components/manage/products";
+import { SellerVideos } from "@/components/seller/videos";
 import { Card, PageHeader } from "@/components/manage/kit";
 import { Panel, Spinner } from "@/components/ui";
 import type { Store as StoreRow } from "@/lib/types";
@@ -158,6 +159,8 @@ function SellerApp({
         <SellerOrders store={store} />
       ) : section === "products" ? (
         <ProductsAdmin storeId={store.id} autoNew={autoNew} onAutoNew={onAutoNew} />
+      ) : section === "videos" ? (
+        <SellerVideos store={store} />
       ) : section === "customers" ? (
         <SellerCustomers store={store} />
       ) : section === "reviews" ? (

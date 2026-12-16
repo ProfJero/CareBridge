@@ -214,7 +214,7 @@ export function ProductEditor({
       </div>
       <div>
         <p className="mb-1 text-base font-semibold text-ink">Short product video (optional)</p>
-        <p className="mb-2 text-sm text-faint">Show the product in use. Keep it short: 3 MB max.</p>
+        <p className="mb-2 text-sm text-faint">Show the product in use. Any video from your gallery, up to 60 seconds. Large videos are made smaller for you.</p>
         <ShortVideoInput value={video} onChange={setVideo} folder="products" />
       </div>
       <Field label="Product name">

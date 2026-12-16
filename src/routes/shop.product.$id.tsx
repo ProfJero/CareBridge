@@ -1,18 +1,19 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, ChevronRight, Play, Heart, MapPin, MessageCircle, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { BadgeCheck, ChevronRight, Clapperboard, Play, Heart, MapPin, MessageCircle, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { SiteShell } from "@/components/site-shell";
 import { ProductCard, Stars } from "@/components/shop/product-card";
 import { ProductImage } from "@/components/shop/product-image";
+import { StoreVideoGrid, useStoreVideos } from "@/components/shop/store-videos";
 import { Button, EmptyState, ErrorNote, Spinner, controlClass } from "@/components/ui";
 import { useCart } from "@/lib/cart";
 import { ghs, shortDate, waLink } from "@/lib/format";
 import { trackView, useProducts } from "@/lib/queries";
 import { useSession } from "@/lib/session";
 import { errText, must, sb } from "@/lib/supabase";
-import { PRODUCT_SELECT, type Product, type Review } from "@/lib/types";
+import { PRODUCT_SELECT, type Product, type Review, type StoreVideo } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
 export const Route = createFileRoute("/shop/product/$id")({
@@ -51,6 +52,7 @@ function ProductPage() {
       Boolean(must(await sb().from("wishlists").select("product_id").eq("product_id", id).eq("user_id", userId!).maybeSingle())),
   });
 
+  const storeVideos = useStoreVideos({ storeId: product?.store_id });
   const related = useProducts({ category: product?.category?.slug, limit: 5 }, product?.category ? [{ ...product.category, sort: 0 }] : undefined);
 
   const toggleWish = useMutation({
@@ -317,6 +319,10 @@ function ProductPage() {
           </div>
         </div>
 
+        {storeVideos.data?.length ? (
+          <ProductVideos productId={product.id} storeSlug={product.store?.slug} storeName={product.store?.name ?? "this shop"} videos={storeVideos.data} />
+        ) : null}
+
         <section id="reviews" className="mt-14 grid scroll-mt-24 gap-8 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <h2 className="font-display text-3xl font-bold text-ink">Customer reviews</h2>
@@ -449,5 +455,31 @@ function ReviewForm({
         {save.isPending ? "Saving…" : existing ? "Update review" : "Post review"}
       </Button>
     </form>
+  );
+}
+
+/** Videos of this product first; if it has none, the shop's other videos so buyers can still see the seller's goods in action. */
+function ProductVideos({ productId, storeSlug, storeName, videos }: { productId: string; storeSlug?: string; storeName: string; videos: StoreVideo[] }) {
+  const own = videos.filter((v) => v.product_id === productId);
+  const shown = own.length ? own : videos.slice(0, 4);
+  return (
+    <section id="videos" className="mt-14 scroll-mt-24">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 font-display text-3xl font-bold text-ink">
+            <Clapperboard className="size-7 text-sea" aria-hidden /> {own.length ? "Videos of this item" : `Videos from ${storeName}`}
+          </h2>
+          <p className="mt-1 text-base text-muted">{own.length ? "See it in action before you buy." : "See the seller's products in action."}</p>
+        </div>
+        {storeSlug && videos.length > shown.length ? (
+          <Link to="/shop/store/$slug" params={{ slug: storeSlug }} search={{ tab: "videos" }} className="inline-flex h-11 items-center rounded-xl border border-line bg-card px-4 font-semibold text-sea">
+            All {videos.length} videos from {storeName}
+          </Link>
+        ) : null}
+      </div>
+      <div className="mt-5">
+        <StoreVideoGrid videos={shown} showProduct={!own.length} columns="grid-cols-2 lg:grid-cols-4" />
+      </div>
+    </section>
   );
 }

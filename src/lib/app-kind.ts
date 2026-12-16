@@ -1,18 +1,20 @@
 /**
  * Three installable apps share one website. Which one a visitor installs depends on
  * where they are: the shop pages install the Online Trading Platform app, the admin
- * dashboard installs the Admin app, and everything else installs the Home Care app.
+ * dashboard installs the Admin app, and the starter page and Home Care pages install the
+ * main JonnyBee app, which opens on the starter page so people can choose either side.
+ * (Its key stays "care" so phones that installed it earlier keep the same app.)
  */
 export type AppKind = "care" | "shop" | "admin";
 
 export const APPS: Record<AppKind, { name: string; shortName: string; manifest: string; appleIcon: string; theme: string; label: string }> = {
   care: {
-    name: "JonnyBee Son and Daughter Home Care Services",
-    shortName: "JonnyBee Care",
+    name: "JonnyBee Son and Daughter",
+    shortName: "JonnyBee",
     manifest: "/apps/care.webmanifest",
     appleIcon: "/apps/care-apple-180.png",
     theme: "#0b1f8f",
-    label: "Get the Home Care app",
+    label: "Get the JonnyBee app",
   },
   shop: {
     name: "JonnyBee Son and Daughter Online Trading Platform",

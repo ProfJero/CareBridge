@@ -3,7 +3,7 @@ import { Film, ImagePlus, Link2, Trash2, UploadCloud, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, controlClass } from "@/components/ui";
 import { cdnImage } from "@/lib/cloudinary";
-import { MAX_VIDEO_SECONDS, uploadImage, uploadShortVideo } from "@/lib/media";
+import { MAX_VIDEO_SECONDS, uploadImage, uploadShortVideo, type VideoStage } from "@/lib/media";
 
 /** Multiple product/store images: uploads (Cloudinary or Supabase Storage) or pasted image links. */
 export function ImageListInput({
@@ -28,8 +28,8 @@ export function ImageListInput({
     const picked = Array.from(files).slice(0, room);
     const urls: string[] = [];
     for (const file of picked) {
-      if (file.size > 15 * 1024 * 1024) {
-        toast.error(`${file.name} is larger than 15 MB.`);
+      if (file.size > 40 * 1024 * 1024) {
+        toast.error(`${file.name} is larger than 40 MB. Please choose a smaller photo.`);
         continue;
       }
       try {
@@ -80,7 +80,8 @@ export function ImageListInput({
           </button>
         ) : null}
       </div>
-      <input ref={input} type="file" accept="image/*" multiple className="hidden" onChange={(e) => void onFiles(e.target.files)} />
+      <input ref={input} type="file" accept="image/*,.heic,.heif" multiple className="hidden" onChange={(e) => void onFiles(e.target.files)} />
+      {value.length < max ? <p className="text-sm text-muted">Any photo or screenshot from your phone gallery works. We resize it for you.</p> : null}
       {value.length < max ? (
         <div className="flex gap-2">
           <label className="flex min-w-0 flex-1 items-center gap-2">
@@ -112,12 +113,23 @@ export function SingleImageInput({ value, onChange, folder, label }: { value: st
 }
 
 /**
- * Short product video (max 3 MB, up to a minute). Phones record large files, so the
- * seller is told how to make the clip smaller if it is too big.
+ * Short video (up to a minute). Phone videos larger than 3 MB are shrunk in the browser
+ * before upload, so sellers can pick any clip from their gallery.
  */
-export function ShortVideoInput({ value, onChange, folder }: { value: string | null; onChange: (url: string | null) => void; folder: string }) {
+export function ShortVideoInput({
+  value,
+  onChange,
+  folder,
+  label = "Upload a short product video",
+}: {
+  value: string | null;
+  onChange: (url: string | null) => void;
+  folder: string;
+  label?: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const [stage, setStage] = useState<VideoStage | null>(null);
   const [error, setError] = useState("");
 
   async function onFile(file: File | undefined) {
@@ -125,15 +137,23 @@ export function ShortVideoInput({ value, onChange, folder }: { value: string | n
     setError("");
     try {
       setProgress(0);
-      onChange(await uploadShortVideo(file, folder, setProgress));
+      onChange(await uploadShortVideo(file, folder, setProgress, setStage));
       toast.success("Video uploaded");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
     } finally {
       setProgress(null);
+      setStage(null);
       if (input.current) input.current.value = "";
     }
   }
+
+  const busyLabel =
+    stage === "shrinking"
+      ? `Making your video smaller… ${progress ?? 0}%`
+      : stage === "checking"
+        ? "Checking your video…"
+        : `Uploading… ${progress ?? 0}%`;
 
   return (
     <div className="grid gap-2">
@@ -157,14 +177,19 @@ export function ShortVideoInput({ value, onChange, folder }: { value: string | n
           className="grid place-items-center gap-1 rounded-xl border-2 border-dashed border-sea/50 bg-mint/40 px-4 py-5 text-center"
         >
           <Film className="size-7 text-sea" aria-hidden />
-          <span className="font-semibold text-ink">{progress !== null ? `Uploading… ${progress}%` : "Upload a short product video"}</span>
-          <span className="text-sm text-muted">MP4, WebM or MOV · 3 MB max · up to {MAX_VIDEO_SECONDS} seconds</span>
+          <span className="font-semibold text-ink" aria-live="polite">
+            {progress !== null ? busyLabel : label}
+          </span>
+          <span className="text-sm text-muted">
+            {stage === "shrinking" ? "Keep this page open — this takes about as long as the video." : `Any video from your gallery · up to ${MAX_VIDEO_SECONDS} seconds`}
+          </span>
         </button>
       )}
-      <input ref={input} type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
+      {value && progress !== null ? <p className="text-sm font-semibold text-sea" aria-live="polite">{busyLabel}</p> : null}
+      <input ref={input} type="file" accept="video/*,.mov,.3gp" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
       {error ? (
         <p className="rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger">
-          {error} Tip: record in 720p (or lower) and keep the clip to 10–20 seconds.
+          {error}
         </p>
       ) : null}
     </div>

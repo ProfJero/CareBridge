@@ -54,7 +54,7 @@ export function ProductImage({
   const Icon = categoryIcon(icon);
   const tone = TONES[[...seed].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % TONES.length];
   return (
-    <div className={cn("grid size-full place-items-center", tone, className)} role="img" aria-label={alt}>
+    <div className={cn("grid size-full place-items-center", tone, className)} {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}>
       <Icon className="size-1/3 opacity-80" strokeWidth={1.4} aria-hidden />
     </div>
   );

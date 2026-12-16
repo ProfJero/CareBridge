@@ -1,9 +1,9 @@
 {
   "id": "/apps/care",
-  "name": "JonnyBee Son and Daughter Home Care Services",
-  "short_name": "JonnyBee Care",
-  "description": "JonnyBee Son and Daughter Home Care Services, Assin Foso \u2014 Your Family, Our Care! Request care, watch care videos and apply for caregiver jobs.",
-  "start_url": "/care?app=care",
+  "name": "JonnyBee Son and Daughter",
+  "short_name": "JonnyBee",
+  "description": "JonnyBee Son and Daughter, Assin Foso — Home Care Services and the Online Trading Platform in one app. Choose Home Care or the Online Shop when it opens.",
+  "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -11,6 +11,7 @@
   "theme_color": "#0b1f8f",
   "lang": "en-GH",
   "categories": [
+    "shopping",
     "health",
     "lifestyle"
   ],
@@ -42,8 +43,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Request care",
-      "url": "/care#request-care",
+      "name": "Home Care",
+      "url": "/care",
       "icons": [
         {
           "src": "/apps/care-192.png",
@@ -52,8 +53,18 @@
       ]
     },
     {
-      "name": "Careers",
-      "url": "/careers",
+      "name": "Online Shop",
+      "url": "/shop",
+      "icons": [
+        {
+          "src": "/apps/shop-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Request care",
+      "url": "/care#request-care",
       "icons": [
         {
           "src": "/apps/care-192.png",

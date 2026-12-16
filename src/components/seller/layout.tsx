@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   BadgeCheck,
+  Clapperboard,
   ExternalLink,
   GraduationCap,
   LayoutDashboard,
@@ -23,7 +24,7 @@ import { useSession } from "@/lib/session";
 import type { Store } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
-export const SELLER_SECTIONS = ["overview", "orders", "products", "marketing", "promos", "customers", "reviews", "settings", "plan", "help"] as const;
+export const SELLER_SECTIONS = ["overview", "orders", "products", "videos", "marketing", "promos", "customers", "reviews", "settings", "plan", "help"] as const;
 export type SellerSection = (typeof SELLER_SECTIONS)[number];
 
 const NAV: { group: string; items: { id: SellerSection; label: string; icon: typeof LayoutDashboard }[] }[] = [
@@ -33,6 +34,7 @@ const NAV: { group: string; items: { id: SellerSection; label: string; icon: typ
     items: [
       { id: "orders", label: "Orders", icon: ShoppingCart },
       { id: "products", label: "Products", icon: Package },
+      { id: "videos", label: "Videos", icon: Clapperboard },
       { id: "customers", label: "Customers", icon: Users },
       { id: "reviews", label: "Reviews", icon: Star },
     ],

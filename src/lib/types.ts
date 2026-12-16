@@ -153,3 +153,17 @@ export type CareRequest = {
 
 export const PRODUCT_SELECT =
   "*, store:stores(id,name,slug,town,verified,whatsapp,phone,logo_url,facebook_url,youtube_url), category:categories(id,name,slug,icon)";
+
+/** A video a shop posts about its products: a YouTube link or a short upload. */
+export type StoreVideo = {
+  id: string;
+  store_id: string;
+  product_id: string | null;
+  title: string;
+  description: string;
+  youtube_id: string | null;
+  video_url: string | null;
+  published: boolean;
+  created_at: string;
+  product?: { id: string; title: string } | null;
+};
