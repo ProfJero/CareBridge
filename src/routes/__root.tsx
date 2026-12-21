@@ -8,17 +8,21 @@ import { AppHead } from "@/components/install-app";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
+/** Google Search Console "HTML tag" code (optional; DNS verification needs no code change). */
+const GOOGLE_VERIFICATION = (import.meta.env.VITE_GOOGLE_SITE_VERIFICATION as string | undefined)?.trim();
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "JonnyBee — Home Care & Online Trading Platform, Assin Foso" },
+      { title: "JonnyBee Son and Daughter — Home Care & Online Shop, Assin Foso" },
       { name: "theme-color", content: "#0b1f8f" },
       {
         name: "description",
-        content: "JonnyBee Home Care: personal care, elderly care, recovery support, household help and companionship at home in Assin Foso, Central Region, Ghana. Shop care essentials and watch care videos.",
+        content: "JonnyBee Son and Daughter, Assin Foso, Ghana: home care for your loved ones and an online shop with local sellers, free delivery and Mobile Money or cash on delivery.",
       },
+      ...(GOOGLE_VERIFICATION ? [{ name: "google-site-verification", content: GOOGLE_VERIFICATION }] : []),
     ],
     links: [
       { rel: "icon", type: "image/png", href: "/brand/favicon-64.png" },

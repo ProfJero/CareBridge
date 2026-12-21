@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { seo } from "@/lib/seo";
 import { ShieldAlert } from "lucide-react";
 import { AuthPanel } from "@/components/auth-panel";
 import { LogoMark, JonnyBee } from "@/components/brand";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/manage")({
     q: typeof search.q === "string" && search.q ? search.q : undefined,
   }),
   component: ManagePage,
-  head: () => ({ meta: [{ title: "Admin — JonnyBee" }, { name: "robots", content: "noindex" }] }),
+  head: () => seo({ title: "Admin — JonnyBee", noindex: true }),
 });
 
 function ManagePage() {

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { seo } from "@/lib/seo";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, CircleCheck, Package, Star, Truck, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/account/orders/$id")({
     placed: search.placed === true || search.placed === "true" ? true : undefined,
   }),
   component: OrderPage,
-  head: () => ({ meta: [{ title: "Order details — JonnyBee Online Trading Platform" }] }),
+  head: () => seo({ title: "Order details — JonnyBee Online Trading Platform", noindex: true }),
 });
 
 const STEPS = ["pending", "confirmed", "shipped", "delivered"] as const;

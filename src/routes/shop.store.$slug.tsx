@@ -20,6 +20,8 @@ import { cdnImage } from "@/lib/cloudinary";
 import { refFromUrl } from "@/lib/video-ref";
 import { VideoFrame } from "@/components/video-frame";
 import { shortDate, waLink } from "@/lib/format";
+import { ShareRow } from "@/components/share";
+import { ORIGIN, breadcrumbs, publicRows, sentence, seo } from "@/lib/seo";
 import { trackView, useProducts } from "@/lib/queries";
 import { useSession } from "@/lib/session";
 import { must, sb } from "@/lib/supabase";
@@ -29,8 +31,59 @@ export const Route = createFileRoute("/shop/store/$slug")({
   validateSearch: (search: Record<string, unknown>): { tab?: "videos" } =>
     search.tab === "videos" ? { tab: "videos" } : {},
   component: StorePage,
-  head: () => ({ meta: [{ title: "Seller shop — JonnyBee Online Trading Platform" }] }),
+  loader: async ({ params }) => {
+    const [row] = await publicRows<StoreSeo>(
+      "stores",
+      `slug=eq.${encodeURIComponent(params.slug)}&select=name,slug,description,town,region,logo_url,banner_url,phone,whatsapp&limit=1`,
+    );
+    return { seo: row ?? null };
+  },
+  staleTime: 5 * 60_000,
+  head: ({ loaderData }) => {
+    const s = loaderData?.seo;
+    if (!s) return seo({ title: "Shop — JonnyBee Online Trading Platform", noindex: true });
+    const path = `/shop/store/${s.slug}`;
+    const where = s.town || "Assin Foso";
+    const tel = s.whatsapp || s.phone;
+    return seo({
+      title: `${s.name} — Shop Online in ${where} | JonnyBee`,
+      description: `${s.description ? `${sentence(s.description, 100)} ` : ""}Shop ${s.name} in ${where} on JonnyBee: see products and videos, order on WhatsApp, free delivery, MoMo or cash.`,
+      path,
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "Store",
+          name: s.name,
+          description: s.description || undefined,
+          url: `${ORIGIN}${path}`,
+          image: s.banner_url || s.logo_url || undefined,
+          logo: s.logo_url || undefined,
+          telephone: tel ? `+233${tel.replace(/\D/g, "").replace(/^0/, "").replace(/^233/, "")}` : undefined,
+          address: { "@type": "PostalAddress", addressLocality: where, addressRegion: s.region || "Central Region", addressCountry: "GH" },
+          paymentAccepted: "Mobile Money, Cash on delivery",
+          currenciesAccepted: "GHS",
+        },
+        breadcrumbs([
+          { name: "Shop", path: "/shop" },
+          { name: "Shops", path: "/shop/stores" },
+          { name: s.name, path },
+        ]),
+      ],
+    });
+  },
 });
+
+type StoreSeo = {
+  name: string;
+  slug: string;
+  description: string | null;
+  town: string | null;
+  region: string | null;
+  logo_url: string | null;
+  banner_url: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+};
 
 function StorePage() {
   const { slug } = Route.useParams();
@@ -114,6 +167,7 @@ function StorePage() {
             {s.description ? (
               <p className="mt-3 max-w-2xl text-base text-navy-muted">{s.description}</p>
             ) : null}
+            <ShareRow onDark label="Share this shop" className="mt-4" title={s.name} text={`Visit ${s.name} on JonnyBee, ${s.town}:`} path={`/shop/store/${s.slug}`} />
           </div>
           {contact || s.facebook_url || s.youtube_url ? (
             <div className="flex flex-wrap gap-2">

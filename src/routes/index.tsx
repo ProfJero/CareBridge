@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ORGANIZATION_LD, WEBSITE_LD, seo } from "@/lib/seo";
 import { ArrowRight, HeartHandshake, Mail, MapPin, MessageCircle, Phone, ShoppingBag } from "lucide-react";
 import { ContactButtons, QuickStrip, WHATSAPP_GREEN, WhatsAppIcon, telHref, whatsappHref } from "@/components/contact";
 import { JonnyBee } from "@/components/brand";
@@ -8,16 +9,14 @@ import { SHOP, SITE } from "@/lib/config";
 
 export const Route = createFileRoute("/")({
   component: StartPage,
-  head: () => ({
-    meta: [
-      { title: "JonnyBee Son and Daughter — Home Care & Online Trading in Assin Foso" },
-      {
-        name: "description",
-        content:
-          "JonnyBee Son and Daughter, Assin Foso, Central Region, Ghana. Choose Home Care Services (Your Family, Our Care!) or the Online Trading Platform (Shop Smart, Trade Smart with JonnyBee!).",
-      },
-    ],
-  }),
+  head: () =>
+    seo({
+      title: "JonnyBee Son and Daughter — Home Care & Online Shop in Assin Foso, Ghana",
+      description:
+        "Akwaaba! JonnyBee Son and Daughter in Assin Foso, Central Region: home care for your loved ones, and an online shop with local sellers, free delivery and Mobile Money or cash on delivery.",
+      path: "/",
+      jsonLd: [ORGANIZATION_LD, WEBSITE_LD],
+    }),
 });
 
 const CHOICES = [
@@ -75,7 +74,7 @@ function StartPage() {
             <p className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-sm font-semibold text-sea-2">
               <MapPin className="size-4" aria-hidden /> {SITE.town}, {SITE.region}, {SITE.country}
             </p>
-            <h1 className="mt-4 font-display text-3xl leading-tight font-extrabold text-navy sm:text-4xl">Welcome to JonnyBee. Where would you like to go?</h1>
+            <h1 className="mt-4 font-display text-3xl leading-tight font-extrabold text-navy sm:text-4xl">Akwaaba! Welcome to JonnyBee. Where would you like to go?</h1>
             <p className="mt-3 text-lg text-muted">Choose a service below. Each one opens its own pages.</p>
           </div>
 

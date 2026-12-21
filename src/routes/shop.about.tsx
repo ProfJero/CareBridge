@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ONLINE_STORE_LD, breadcrumbs, seo } from "@/lib/seo";
 import { BadgeCheck, Banknote, Eye, Gift, Laptop, ShoppingCart, Smartphone, Tv, Zap, Handshake, HeartHandshake, MapPin, ShieldCheck, ShoppingBag, Sparkles, Star, Target, Truck } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { JonnyBee } from "@/components/brand";
@@ -7,12 +8,13 @@ import { ContactButtons, telHref } from "@/components/contact";
 
 export const Route = createFileRoute("/shop/about")({
   component: AboutShop,
-  head: () => ({
-    meta: [
-      { title: "About — JonnyBee Son and Daughter Online Trading Platform" },
-      { name: "description", content: `${SHOP.about} ${SHOP.slogan}` },
-    ],
-  }),
+  head: () =>
+    seo({
+      title: "About JonnyBee Son and Daughter Online Trading Platform, Assin Foso",
+      description: `${SHOP.about} ${SHOP.slogan}`,
+      path: "/shop/about",
+      jsonLd: [ONLINE_STORE_LD, breadcrumbs([{ name: "Shop", path: "/shop" }, { name: "About us", path: "/shop/about" }])],
+    }),
 });
 
 const VALUE_ICONS = [HeartHandshake, ShieldCheck, Star, BadgeCheck, Truck, Handshake];
@@ -93,9 +95,9 @@ function AboutShop() {
             {SHOP.values.map((value, i) => {
               const Icon = VALUE_ICONS[i] ?? Sparkles;
               return (
-                <li key={value} className="flex items-center gap-3 rounded-2xl border border-line bg-paper p-4 sm:p-5">
+                <li key={value} className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-line bg-paper p-3 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-3 sm:p-5">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mint text-sea"><Icon className="size-5" aria-hidden /></span>
-                  <span className="text-base font-bold text-ink sm:text-lg">{value}</span>
+                  <span className="min-w-0 text-base font-bold break-words text-ink sm:text-lg">{value}</span>
                 </li>
               );
             })}

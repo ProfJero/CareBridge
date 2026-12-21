@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, GraduationCap, Languages, PlayCircle } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
@@ -20,12 +21,12 @@ export const Route = createFileRoute("/tutorials")({
     topic: typeof search.topic === "string" && (TUTORIAL_TOPICS as readonly string[]).includes(search.topic) ? search.topic : undefined,
   }),
   component: TutorialsPage,
-  head: () => ({
-    meta: [
-      { title: "How-to tutorials (English & Twi) — JonnyBee" },
-      { name: "description", content: "Video tutorials in English and Twi: how to shop, sell, request home care and use the JonnyBee apps." },
-    ],
-  }),
+  head: () =>
+    seo({
+      title: "Tutorials in English & Twi — How to Use JonnyBee",
+      description: "Video tutorials in English and Twi: how to shop online, sell on JonnyBee, request home care and install the JonnyBee app on your phone.",
+      path: "/tutorials",
+    }),
 });
 
 /** Written quick guides shown alongside (or until) the videos for each topic. */

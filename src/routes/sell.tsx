@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { seo } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { BadgeCheck, Smartphone, Store, TrendingUp, Truck } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
@@ -29,12 +30,12 @@ export const Route = createFileRoute("/sell")({
     add: search.add === true || search.add === "1" || search.add === 1 ? true : undefined,
   }),
   component: SellPage,
-  head: () => ({
-    meta: [
-      { title: "Sell with us — JonnyBee Online Trading Platform" },
-      { name: "description", content: "Open a free shop on the JonnyBee Online Trading Platform and sell to families in Assin Foso and the Central Region." },
-    ],
-  }),
+  head: () =>
+    seo({
+      title: "Sell Online in Assin Foso — Open a Free Shop on JonnyBee",
+      description: "Open a free online shop on JonnyBee and sell to customers in Assin Foso, Assin Municipality and across Ghana. Get paid by Mobile Money or cash on delivery.",
+      path: "/sell",
+    }),
 });
 
 const PERKS = [

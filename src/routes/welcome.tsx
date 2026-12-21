@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BadgeCheck, CircleAlert, HeartHandshake, ShoppingBag, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/welcome")({
     error: typeof search.error === "string" && search.error ? search.error.slice(0, 200) : undefined,
   }),
   component: WelcomePage,
-  head: () => ({ meta: [{ title: "Welcome — JonnyBee" }, { name: "robots", content: "noindex" }] }),
+  head: () => seo({ title: "Welcome — JonnyBee", noindex: true }),
 });
 
 function WelcomePage() {

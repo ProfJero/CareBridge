@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { seo } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Banknote, Lock, Smartphone, Store as StoreIcon, Truck } from "lucide-react";
 import { AuthPanel } from "@/components/auth-panel";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/cn";
 
 export const Route = createFileRoute("/shop/checkout")({
   component: CheckoutPage,
-  head: () => ({ meta: [{ title: "Checkout — JonnyBee Online Trading Platform" }] }),
+  head: () => seo({ title: "Checkout — JonnyBee Online Trading Platform", noindex: true }),
 });
 
 const NETWORKS = ["MTN MoMo", "Telecel Cash", "AirtelTigo Money"] as const;

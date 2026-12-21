@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Store } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
@@ -10,12 +11,12 @@ import { cn } from "@/lib/cn";
 
 export const Route = createFileRoute("/shop/stores")({
   component: StoresPage,
-  head: () => ({
-    meta: [
-      { title: "Shops — JonnyBee Online Trading Platform" },
-      { name: "description", content: "Browse every shop on the JonnyBee Online Trading Platform in Assin Foso, Ghana." },
-    ],
-  }),
+  head: () =>
+    seo({
+      title: "Shops in Assin Foso — Browse Sellers on JonnyBee",
+      description: "Browse every shop on the JonnyBee Online Trading Platform in Assin Foso and Assin Municipality, Ghana. Visit a shop, watch its videos and order on WhatsApp.",
+      path: "/shop/stores",
+    }),
 });
 
 type Sort = "newest" | "products" | "popular";

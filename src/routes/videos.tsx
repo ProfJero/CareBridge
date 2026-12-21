@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PlayCircle, Search, Youtube } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
@@ -11,12 +12,12 @@ import { cn } from "@/lib/cn";
 
 export const Route = createFileRoute("/videos")({
   component: VideosPage,
-  head: () => ({
-    meta: [
-      { title: "Care videos — JonnyBee Home Care" },
-      { name: "description", content: "Watch care tips for families, caregiver training and stories from JonnyBee Home Care in Assin Foso." },
-    ],
-  }),
+  head: () =>
+    seo({
+      title: "Care Videos — JonnyBee Home Care, Assin Foso",
+      description: "Watch care tips for families, caregiver training and stories from JonnyBee Home Care in Assin Foso, Ghana.",
+      path: "/videos",
+    }),
 });
 
 function VideosPage() {

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { seo } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, Heart, LogOut, Package, Store } from "lucide-react";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/account/")({
     tab: search.tab === "wishlist" || search.tab === "profile" ? search.tab : undefined,
   }),
   component: AccountPage,
-  head: () => ({ meta: [{ title: "My account & orders — JonnyBee" }] }),
+  head: () => seo({ title: "My account & orders — JonnyBee", noindex: true }),
 });
 
 function AccountPage() {

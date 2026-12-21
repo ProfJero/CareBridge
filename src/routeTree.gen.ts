@@ -15,6 +15,7 @@ import { Route as CareRouteImport } from './routes/care'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as ManageRouteImport } from './routes/manage'
 import { Route as SellRouteImport } from './routes/sell'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TutorialsRouteImport } from './routes/tutorials'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as WelcomeRouteImport } from './routes/welcome'
@@ -57,6 +58,11 @@ const ManageRoute = ManageRouteImport.update({
 const SellRoute = SellRouteImport.update({
   id: '/sell',
   path: '/sell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TutorialsRoute = TutorialsRouteImport.update({
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/careers': typeof CareersRoute
   '/manage': typeof ManageRoute
   '/sell': typeof SellRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorials': typeof TutorialsRoute
   '/videos': typeof VideosRoute
   '/welcome': typeof WelcomeRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/careers': typeof CareersRoute
   '/manage': typeof ManageRoute
   '/sell': typeof SellRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorials': typeof TutorialsRoute
   '/videos': typeof VideosRoute
   '/welcome': typeof WelcomeRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/careers': typeof CareersRoute
   '/manage': typeof ManageRoute
   '/sell': typeof SellRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorials': typeof TutorialsRoute
   '/videos': typeof VideosRoute
   '/welcome': typeof WelcomeRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/careers'
     | '/manage'
     | '/sell'
+    | '/sitemap.xml'
     | '/tutorials'
     | '/videos'
     | '/welcome'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/careers'
     | '/manage'
     | '/sell'
+    | '/sitemap.xml'
     | '/tutorials'
     | '/videos'
     | '/welcome'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/careers'
     | '/manage'
     | '/sell'
+    | '/sitemap.xml'
     | '/tutorials'
     | '/videos'
     | '/welcome'
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   CareersRoute: typeof CareersRoute
   ManageRoute: typeof ManageRoute
   SellRoute: typeof SellRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TutorialsRoute: typeof TutorialsRoute
   VideosRoute: typeof VideosRoute
   WelcomeRoute: typeof WelcomeRoute
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/sell'
       fullPath: '/sell'
       preLoaderRoute: typeof SellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tutorials': {
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareersRoute: CareersRoute,
   ManageRoute: ManageRoute,
   SellRoute: SellRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TutorialsRoute: TutorialsRoute,
   VideosRoute: VideosRoute,
   WelcomeRoute: WelcomeRoute,

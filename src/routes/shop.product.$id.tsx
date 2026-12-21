@@ -18,11 +18,79 @@ import { PRODUCT_SELECT, type Product, type Review, type StoreVideo } from "@/li
 import { cn } from "@/lib/cn";
 import { refFromUrl } from "@/lib/video-ref";
 import { VideoFrame } from "@/components/video-frame";
+import { ShareRow } from "@/components/share";
+import { WHATSAPP_GREEN, WhatsAppIcon } from "@/components/contact";
+import { SITE } from "@/lib/config";
+import { ORIGIN, UUID_RE, breadcrumbs, clip, publicRows, sentence, seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/shop/product/$id")({
   component: ProductPage,
-  head: () => ({ meta: [{ title: "Product — JonnyBee Online Trading Platform" }] }),
+  loader: async ({ params }) => {
+    if (!UUID_RE.test(params.id)) return { seo: null };
+    const [row] = await publicRows<ProductSeo>(
+      "products",
+      `id=eq.${params.id}&select=id,title,description,price,stock,images,rating_avg,rating_count,category:categories(name),store:stores(name,slug,town)`,
+    );
+    return { seo: row ?? null };
+  },
+  staleTime: 5 * 60_000,
+  head: ({ loaderData }) => {
+    const p = loaderData?.seo;
+    if (!p) return seo({ title: "Product — JonnyBee Online Trading Platform", noindex: true });
+    const where = p.store?.town || "Assin Foso";
+    const path = `/shop/product/${p.id}`;
+    return seo({
+      title: `${p.title} — ${ghs(p.price)} | JonnyBee, ${where}`,
+      description: `Buy ${p.title} for ${ghs(p.price)}${p.store ? ` from ${p.store.name}` : ""} in ${where}. ${p.description ? `${sentence(p.description, 90)} ` : ""}Free delivery, MoMo or cash on delivery.`,
+      path,
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: p.title,
+          description: p.description ? clip(p.description, 500) : p.title,
+          image: p.images?.length ? p.images.slice(0, 6) : undefined,
+          sku: p.id,
+          category: p.category?.name,
+          brand: p.store ? { "@type": "Brand", name: p.store.name } : undefined,
+          aggregateRating: p.rating_count > 0 ? { "@type": "AggregateRating", ratingValue: Number(p.rating_avg).toFixed(1), reviewCount: p.rating_count } : undefined,
+          offers: {
+            "@type": "Offer",
+            url: `${ORIGIN}${path}`,
+            priceCurrency: "GHS",
+            price: Number(p.price).toFixed(2),
+            availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            itemCondition: "https://schema.org/NewCondition",
+            seller: { "@type": "Organization", name: p.store?.name ?? "JonnyBee" },
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "GHS" },
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: "GH" },
+            },
+          },
+        },
+        breadcrumbs([
+          { name: "Shop", path: "/shop" },
+          ...(p.store ? [{ name: p.store.name, path: `/shop/store/${p.store.slug}` }] : []),
+          { name: p.title, path },
+        ]),
+      ],
+    });
+  },
 });
+
+type ProductSeo = {
+  id: string;
+  title: string;
+  description: string | null;
+  price: number;
+  stock: number;
+  images: string[] | null;
+  rating_avg: number;
+  rating_count: number;
+  category: { name: string } | null;
+  store: { name: string; slug: string; town: string | null } | null;
+};
 
 function ProductPage() {
   const { id } = Route.useParams();
@@ -249,6 +317,18 @@ function ProductPage() {
                 >
                   Buy now
                 </Button>
+                <a
+                  href={waLink(
+                    sellerContact || SITE.whatsapp,
+                    `Hello${product.store ? ` ${product.store.name}` : ""}, I want to order ${qty} × "${product.title}" (${ghs(product.price)} each) from the JonnyBee Online Trading Platform. https://jonnybee.org/shop/product/${product.id}`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-xl px-6 text-base font-bold text-white"
+                  style={{ backgroundColor: WHATSAPP_GREEN }}
+                >
+                  <WhatsAppIcon className="size-5" /> Order on WhatsApp
+                </a>
               </div>
             ) : null}
             <button
@@ -259,6 +339,12 @@ function ProductPage() {
               <Heart className={cn("size-5", wish.data && "fill-danger text-danger")} aria-hidden />
               {wish.data ? "Saved to wishlist" : "Save to wishlist"}
             </button>
+            <ShareRow
+              className="mt-2"
+              title={product.title}
+              text={`See "${product.title}" for ${ghs(product.price)} on JonnyBee, Assin Foso:`}
+              path={`/shop/product/${product.id}`}
+            />
 
             <ul className="mt-6 grid gap-3 rounded-2xl bg-card p-5 text-base ring-1 ring-line">
               <li className="flex items-start gap-3">

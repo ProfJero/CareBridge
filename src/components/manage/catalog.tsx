@@ -165,6 +165,7 @@ export function SellersAdmin() {
     },
     onError: (e) => toast.error(errText(e)),
   });
+  const [deleting, setDeleting] = useState<Store | null>(null);
   const stores = data.data?.stores ?? [];
   const rows = stores.filter(
     (s) =>
@@ -173,7 +174,7 @@ export function SellersAdmin() {
   );
   return (
     <>
-      <PageHeader title="Sellers" description="Shops trading on the Online Trading Platform. Verify trusted sellers or pause a shop." />
+      <PageHeader title="Sellers" description="Shops trading on the Online Trading Platform. Verify trusted sellers, pause a shop, or delete it completely." />
       <Card flush>
         <FilterTabs
           tabs={[
@@ -234,7 +235,10 @@ export function SellersAdmin() {
                         <Btn size="sm" tone={s.status === "active" ? "danger" : "secondary"} onClick={() => update.mutate({ id: s.id, patch: { status: s.status === "active" ? "suspended" : "active" } })}>
                           {s.status === "active" ? "Pause" : "Activate"}
                         </Btn>
-                        <Link to="/shop/store/$slug" params={{ slug: s.slug }} target="_blank" className="inline-grid size-8 place-items-center rounded-lg hover:bg-mint" aria-label="View shop"><ExternalLink className="size-4 text-faint" /></Link>
+                        <Btn size="sm" tone="danger" onClick={() => setDeleting(s)}>
+                          <Trash2 className="size-3.5" aria-hidden /> Delete
+                        </Btn>
+                        <Link to="/shop/store/$slug" params={{ slug: s.slug }} target="_blank" className="inline-grid size-8 place-items-center rounded-lg hover:bg-mint" aria-label={`View ${s.name}`}><ExternalLink className="size-4 text-faint" /></Link>
                       </div>
                     </td>
                   </tr>
@@ -244,7 +248,107 @@ export function SellersAdmin() {
           </Table>
         )}
       </Card>
+      <DeleteShopDrawer
+        store={deleting}
+        onClose={() => setDeleting(null)}
+        onDeleted={() => {
+          setDeleting(null);
+          void queryClient.invalidateQueries({ queryKey: ["admin-sellers"] });
+          void queryClient.invalidateQueries({ queryKey: ["products"] });
+          void queryClient.invalidateQueries({ queryKey: ["stores"] });
+        }}
+      />
     </>
+  );
+}
+
+/** Permanently deletes a shop. The admin types the shop's name to confirm, and sees exactly what goes with it. */
+function DeleteShopDrawer({ store, onClose, onDeleted }: { store: Store | null; onClose: () => void; onDeleted: () => void }) {
+  const [typed, setTyped] = useState("");
+  const impact = useQuery({
+    queryKey: ["admin-shop-impact", store?.id],
+    enabled: Boolean(store),
+    queryFn: async () => {
+      const id = store!.id;
+      const count = async (table: string, extra?: (q: any) => any) => {
+        let q = sb().from(table).select("id", { count: "exact", head: true }).eq("store_id", id);
+        if (extra) q = extra(q);
+        const r = await q;
+        if (r.error) throw r.error;
+        return r.count ?? 0;
+      };
+      const [products, videos, coupons, openItems] = await Promise.all([
+        count("products"),
+        count("store_videos"),
+        count("coupons"),
+        count("order_items", (q) => q.not("status", "in", "(delivered,cancelled)")),
+      ]);
+      return { products, videos, coupons, openItems };
+    },
+  });
+  const remove = useMutation({
+    mutationFn: async () => {
+      const r = await sb().from("stores").delete().eq("id", store!.id).select("id");
+      if (r.error) throw r.error;
+      if (!r.data?.length) throw new Error("The shop could not be deleted. Make sure you are signed in as an admin and try again.");
+    },
+    onSuccess: () => {
+      toast.success(`“${store?.name}” was deleted`);
+      setTyped("");
+      onDeleted();
+    },
+    onError: (e) => toast.error(errText(e)),
+  });
+  const close = () => {
+    setTyped("");
+    onClose();
+  };
+  const matches = Boolean(store) && typed.trim().toLowerCase() === store!.name.trim().toLowerCase();
+  const n = impact.data;
+  return (
+    <Drawer
+      open={Boolean(store)}
+      onClose={close}
+      title="Delete shop"
+      subtitle={store?.name}
+      footer={
+        <>
+          <Btn onClick={close}>Keep shop</Btn>
+          <Btn tone="danger" disabled={!matches || remove.isPending} onClick={() => remove.mutate()} className="bg-danger !text-white hover:bg-danger/90">
+            <Trash2 className="size-4" aria-hidden /> {remove.isPending ? "Deleting…" : "Delete forever"}
+          </Btn>
+        </>
+      }
+    >
+      {store ? (
+        <div className="space-y-4 text-sm">
+          <p className="rounded-lg border border-danger/30 bg-danger-bg p-3 font-semibold text-danger">
+            This removes the shop from the platform for good. It cannot be undone. To hide it for a while instead, use <b>Pause</b>.
+          </p>
+          <div>
+            <p className="font-bold text-ink">These will be deleted with it:</p>
+            {impact.isLoading ? (
+              <p className="mt-1 text-faint">Counting…</p>
+            ) : (
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink">
+                <li>{n?.products ?? 0} product{n?.products === 1 ? "" : "s"}, plus reviews and wishlist saves</li>
+                <li>{n?.videos ?? 0} shop video{n?.videos === 1 ? "" : "s"}</li>
+                <li>{n?.coupons ?? 0} promo code{n?.coupons === 1 ? "" : "s"}</li>
+              </ul>
+            )}
+          </div>
+          <p className="text-faint">Past orders stay in Orders so customers keep their history. The seller keeps their account and can open a new shop later.</p>
+          {n && n.openItems > 0 ? (
+            <p className="rounded-lg bg-amber-50 p-3 font-semibold text-amber-900">
+              {n.openItems} ordered item{n.openItems === 1 ? " is" : "s are"} not delivered yet. Settle or cancel {n.openItems === 1 ? "it" : "them"} in Orders first, because the shop's contact details go with it.
+            </p>
+          ) : null}
+          <Field label={`Type the shop name to confirm: ${store.name}`}>
+            <input className={inputCls} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" placeholder={store.name} />
+          </Field>
+        </div>
+      ) : null}
+    </Drawer>
   );
 }
 

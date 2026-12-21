@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { ONLINE_STORE_LD, seo } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Search, SlidersHorizontal, Store, Truck, Wallet, X, ShieldCheck } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal, Store, Truck, Wallet, X, ShieldCheck } from "lucide-react";
 import { BannerSlideshow, SHOP_SLIDES } from "@/components/banner-slideshow";
-import { QuickStrip } from "@/components/contact";
+import { QuickStrip, WHATSAPP_GREEN, WhatsAppIcon, whatsappHref } from "@/components/contact";
 import { useSession } from "@/lib/session";
 import { SiteShell } from "@/components/site-shell";
 import { ProductCard, ProductGridSkeleton } from "@/components/shop/product-card";
@@ -12,7 +13,7 @@ import { useCategories, useProducts, type ProductFilters } from "@/lib/queries";
 import { JonnyBee } from "@/components/brand";
 import { StoreCard } from "@/components/shop/store-card";
 import { useStores } from "@/lib/queries";
-import { SHOP } from "@/lib/config";
+import { SHOP, SITE } from "@/lib/config";
 import { cn } from "@/lib/cn";
 
 type ShopSearch = {
@@ -47,15 +48,14 @@ export const Route = createFileRoute("/shop/")({
     stock: search.stock === true || search.stock === "true" ? true : undefined,
   }),
   component: ShopPage,
-  head: () => ({
-    meta: [
-      { title: "Shop — JonnyBee Online Trading Platform, Assin Municipality" },
-      {
-        name: "description",
-        content: "JonnyBee Son and Daughter Online Trading Platform — Shop Smart, Trade Smart with JonnyBee! Electronics, gadgets, fashion, home and kitchen items from sellers in Assin Municipality, Ghana. Free delivery, Mobile Money or cash on delivery.",
-      },
-    ],
-  }),
+  head: () =>
+    seo({
+      title: "Online Shopping in Assin Foso — JonnyBee Online Trading Platform",
+      description:
+        "Shop Smart, Trade Smart with JonnyBee! Phones, gadgets, fashion, home and kitchen items from sellers in Assin Foso and Assin Municipality, Ghana. Free delivery, Mobile Money or cash on delivery.",
+      path: "/shop",
+      jsonLd: ONLINE_STORE_LD,
+    }),
 });
 
 function ShopPage() {
@@ -221,13 +221,11 @@ function ShopPage() {
               Search
             </Button>
           </form>
-          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy-muted">
-            <li className="flex items-center gap-2"><Truck className="size-4 text-white" aria-hidden /> Free delivery</li>
-            <li className="flex items-center gap-2"><Wallet className="size-4 text-white" aria-hidden /> Mobile Money or cash on delivery</li>
-            <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-white" aria-hidden /> Quality products at affordable prices</li>
-          </ul>
+          <p className="mt-4 text-sm font-semibold text-navy-muted">Akwaaba! Buy from trusted sellers in Assin Foso and pay the way you like.</p>
         </div>
       </section>
+
+      {!search.q && !search.cat ? <LocalPromises /> : null}
 
       {/* Category chips */}
       <div className="mt-4 border-y border-line bg-card">
@@ -385,6 +383,47 @@ function ShopsStrip() {
       <div className="scrollbar-none -mx-5 mt-4 flex gap-4 overflow-x-auto px-5 pt-1 pb-2">
         {stores.data.map((s) => <StoreCard key={s.id} store={s} compact />)}
       </div>
+    </section>
+  );
+}
+
+const PROMISES = [
+  { icon: MapPin, title: "Sellers near you", text: "Shops right here in Assin Foso and across Assin Municipality." },
+  { icon: Wallet, title: "MoMo or cash", text: "MTN MoMo, Telecel Cash, AirtelTigo Money or cash on delivery." },
+  { icon: Truck, title: "Free delivery", text: "Brought to your door in Assin Foso. Free pickup too." },
+  { icon: ShieldCheck, title: "Safe to buy", text: "Verified sellers, real reviews, and order tracking." },
+] as const;
+
+/** Why local shoppers can trust the platform — the questions people in Assin Foso ask before buying online. */
+function LocalPromises() {
+  return (
+    <section aria-label="Why shop with JonnyBee" className="mx-auto max-w-7xl px-3 pt-4 sm:px-5">
+      <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
+        {PROMISES.map(({ icon: Icon, title, text }) => (
+          <li key={title} className="flex items-start gap-3 rounded-2xl bg-card p-3 ring-1 ring-line sm:p-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-sea"><Icon className="size-5" aria-hidden /></span>
+            <span className="min-w-0">
+              <span className="block font-bold text-ink">{title}</span>
+              <span className="mt-0.5 block text-sm text-muted">{text}</span>
+            </span>
+          </li>
+        ))}
+        <li className="col-span-2 lg:col-span-1">
+          <a
+            href={whatsappHref()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-full items-start gap-3 rounded-2xl p-3 text-white sm:p-4"
+            style={{ backgroundColor: WHATSAPP_GREEN }}
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15"><WhatsAppIcon className="size-5" /></span>
+            <span className="min-w-0">
+              <span className="block font-bold">Need help? Chat with us</span>
+              <span className="mt-0.5 block text-sm text-white/90">In Twi or English on WhatsApp, {SITE.phone}.</span>
+            </span>
+          </a>
+        </li>
+      </ul>
     </section>
   );
 }

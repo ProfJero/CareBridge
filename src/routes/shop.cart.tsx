@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { seo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
@@ -9,7 +10,7 @@ import { ghs } from "@/lib/format";
 
 export const Route = createFileRoute("/shop/cart")({
   component: CartPage,
-  head: () => ({ meta: [{ title: "Your cart — JonnyBee Online Trading Platform" }] }),
+  head: () => seo({ title: "Your cart — JonnyBee Online Trading Platform", noindex: true }),
 });
 
 function CartPage() {

@@ -1,0 +1,12 @@
+# JonnyBee Son and Daughter — https://jonnybee.org
+User-agent: *
+Allow: /
+Disallow: /manage
+Disallow: /admin
+Disallow: /account
+Disallow: /welcome
+Disallow: /shop/cart
+Disallow: /shop/checkout
+Disallow: /_serverFn/
+
+Sitemap: https://jonnybee.org/sitemap.xml
